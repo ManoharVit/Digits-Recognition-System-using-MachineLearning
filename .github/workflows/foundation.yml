@@ -51,11 +51,13 @@ jobs:
       - name: Quality and full regression checks
         if: matrix.profile == 'base'
         run: |
-          uv run --no-sync ruff check src tools tests
-          uv run --no-sync ruff format --check src tools tests
-          uv run --no-sync mypy
-          uv run --no-sync python -m pytest
-          uv build --wheel
+          failed=0
+          uv run --no-sync ruff check src tools tests || failed=1
+          uv run --no-sync ruff format --diff src tools tests || failed=1
+          uv run --no-sync mypy || failed=1
+          uv run --no-sync python -m pytest || failed=1
+          uv build --wheel || failed=1
+          exit "$failed"
       - name: Verify official MNIST archive and splits
         if: matrix.profile == 'base'
         run: |

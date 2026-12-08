@@ -30,7 +30,8 @@ def test_split_exact_stratified_reproducible(tmp_path) -> None:
     ):
         assert len(group) == size
         np.testing.assert_array_equal(group, other)
-        np.testing.assert_array_equal(np.bincount(labels[group], minlength=10), np.full(10, per_class))
+        counts = np.bincount(labels[group], minlength=10)
+        np.testing.assert_array_equal(counts, np.full(10, per_class))
         assert not group.flags.writeable
     assert not np.array_equal(split.train, changed.train)
     np.testing.assert_array_equal(labels, before)
