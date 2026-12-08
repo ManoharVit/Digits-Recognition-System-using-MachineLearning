@@ -53,9 +53,7 @@ def check(profile: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "profile", choices=["classical", "training", "inference", "web", "runtime"]
-    )
+    parser.add_argument("profile", choices=["classical", "training", "inference", "web", "runtime"])
     check(parser.parse_args().profile)
 
 
