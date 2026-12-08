@@ -49,6 +49,8 @@ def test_labels_preserve_values_and_reject_invalid() -> None:
     for invalid in (
         np.array([-1, 1]),
         np.array([1, 10]),
+        np.array([0, np.iinfo(np.uint64).max], dtype=np.uint64),
+        np.array([False, True]),
         np.array([0.0, 1.0]),
         np.array([[0, 1]]),
     ):

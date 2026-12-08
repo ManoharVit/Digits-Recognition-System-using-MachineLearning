@@ -1,5 +1,7 @@
 """Canonical arrays and model input adapters (no model dependencies)."""
 
+from typing import Any, cast
+
 import numpy as np
 from numpy.typing import NDArray
 
@@ -28,11 +30,12 @@ def validate_labels(labels: NDArray[np.generic], count: int) -> Int64Array:
         or labels.shape != (count,)
         or count <= 0
         or not np.issubdtype(labels.dtype, np.integer)
-        or np.any(labels < 0)
-        or np.any(labels > 9)
     ):
         raise ValueError("Expected one integer label 0–9 per image")
-    return labels.astype(np.int64, copy=True)
+    integer_labels = cast(NDArray[np.integer[Any]], labels)
+    if np.any(integer_labels < 0) or np.any(integer_labels > 9):
+        raise ValueError("Expected one integer label 0–9 per image")
+    return integer_labels.astype(np.int64, copy=True)
 
 
 def raw_features(images: UInt8Array) -> UInt8Array:
