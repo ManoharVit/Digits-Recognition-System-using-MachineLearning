@@ -129,7 +129,9 @@ def fit_cnn(
         ),
     ]
     start = perf_counter()
-    history = model.fit(train, validation_data=validation, epochs=50, callbacks=callbacks, verbose=2)
+    history = model.fit(
+        train, validation_data=validation, epochs=50, callbacks=callbacks, verbose=2
+    )
     elapsed = perf_counter() - start
     history_data = {key: [float(z) for z in values] for key, values in history.history.items()}
     (out / "history.json").write_text(json.dumps(history_data, indent=2) + "\n")
@@ -277,6 +279,7 @@ def subset_run(data: MNIST, split: DevelopmentSplit, out: Path) -> dict[str, Any
 
 def summary(report: dict[str, Any]) -> dict[str, Any]:
     """Small, machine-readable log record; detailed timing is in the artifact."""
+
     def compact(item: dict[str, Any]) -> dict[str, Any]:
         result = dict(item)
         if "timing" in result:
@@ -291,9 +294,7 @@ def summary(report: dict[str, Any]) -> dict[str, Any]:
     for name in ("naive", "library"):
         if name in result:
             result[name] = compact(result[name])
-    result["environment"] = {
-        k: v for k, v in result["environment"].items() if k != "packages"
-    }
+    result["environment"] = {k: v for k, v in result["environment"].items() if k != "packages"}
     return result
 
 
