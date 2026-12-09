@@ -46,13 +46,12 @@ def figures(out: Path) -> list[tuple[str, float]]:
     ax.set_ylim(0, 3)
     ax.axis("off")
     boxes = [
-        (1.0, 2.2, "Draw / upload"),
-        (3.6, 2.2, "Canonicalize\n28 x 28"),
-        (6.2, 2.2, "Conv 32 / pool\nConv 64 / pool"),
-        (8.8, 2.2, "Dense 10\nsoftmax"),
-        (3.6, 0.7, "Local Python\nLiteRT INT8"),
-        (6.2, 0.7, "Static browser\nFP32 weights"),
-        (8.8, 0.7, "Digit, scores\npreview / timing"),
+        (0.9, 1.5, "Draw / upload"),
+        (3.5, 2.3, "Python preprocessing\nPillow / 28 x 28"),
+        (3.5, 0.7, "Browser preprocessing\nCanvas / 28 x 28"),
+        (6.3, 2.3, "LiteRT INT8\nConv 32 / 64 / dense 10"),
+        (6.3, 0.7, "Browser FP32 CNN\nConv 32 / 64 / dense 10"),
+        (9.0, 1.5, "Digit, scores\npreview / timing"),
     ]
     for x, y, title in boxes:
         ax.text(
@@ -61,16 +60,14 @@ def figures(out: Path) -> list[tuple[str, float]]:
             title,
             ha="center",
             va="center",
-            fontsize=10,
+            fontsize=9,
             color=NAVY,
-            bbox={"boxstyle": "round,pad=0.6", "fc": "#eef5f3", "ec": TEAL},
+            bbox={"boxstyle": "round,pad=0.5", "fc": "#eef5f3", "ec": TEAL},
         )
-    for x in (1.0, 3.6, 6.2):
-        ax.annotate("", (x + 1.75, 2.2), (x + 0.9, 2.2), arrowprops={"arrowstyle": "->"})
-    ax.annotate("", (3.6, 1.22), (3.6, 1.68), arrowprops={"arrowstyle": "->"})
-    ax.annotate("", (6.2, 1.22), (6.2, 1.68), arrowprops={"arrowstyle": "->"})
-    ax.annotate("", (7.85, 0.7), (7.15, 0.7), arrowprops={"arrowstyle": "->"})
-    ax.annotate("", (5.25, 0.7), (4.55, 0.7), arrowprops={"arrowstyle": "->"})
+    for y in (2.3, 0.7):
+        ax.annotate("", (2.25, y), (1.72, 1.5), arrowprops={"arrowstyle": "->"})
+        ax.annotate("", (5.0, y), (4.72, y), arrowprops={"arrowstyle": "->"})
+        ax.annotate("", (8.03, 1.5), (7.58, y), arrowprops={"arrowstyle": "->"})
     fig.tight_layout()
     for ext in ("svg", "png"):
         fig.savefig(out / f"architecture.{ext}", dpi=150, bbox_inches="tight")
@@ -82,6 +79,8 @@ def report(out: Path) -> None:
     docx = importlib.import_module("docx")
     shared = importlib.import_module("docx.shared")
     doc = docx.Document()
+    doc.core_properties.title = "DigitLab — Technical project report"
+    doc.core_properties.author = "DigitLab project"
     sec = doc.sections[0]
     sec.top_margin = sec.bottom_margin = shared.Inches(0.72)
     sec.left_margin = sec.right_margin = shared.Inches(0.78)

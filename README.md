@@ -51,8 +51,8 @@ hardware and protocols; not external-handwriting or remote-service claims.
 ## Project website and reports
 
 The static portfolio and browser-only FP32 demo are built by GitHub Actions.
-Expected Pages URL (pending successful deployment):
-https://manoharvit.github.io/Digits-Recognition-System-using-MachineLearning/.
+[Project website](https://manoharvit.github.io/Digits-Recognition-System-using-MachineLearning/) · [Browser-only demo](https://manoharvit.github.io/Digits-Recognition-System-using-MachineLearning/#demo) (deployment status is tracked in [Actions](https://github.com/ManoharVit/Digits-Recognition-System-using-MachineLearning/actions/workflows/portfolio.yml)).
+[Technical report (PDF)](reports/portfolio/report.pdf) · [DOCX](reports/portfolio/report.docx) · [Architecture](reports/portfolio/architecture.svg) · [Accuracy chart](reports/portfolio/accuracy.svg) · [Desktop screenshot](reports/portfolio/desktop.png) · [Mobile screenshot](reports/portfolio/mobile.png).
 The local INT8 application remains the reference deployment. Browser resampling
 is separately versioned; the browser demo does not send image pixels to a server.
 
