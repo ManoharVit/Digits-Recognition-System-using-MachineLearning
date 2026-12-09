@@ -78,7 +78,7 @@ class ExactKNN:
         """Conservative numeric buffer estimate, not process peak RSS."""
         if self.features is None:
             raise RuntimeError("Fit before prediction")
-        count, d = self.features.shape
+        count, d = map(int, self.features.shape)
         neighbors = self.k if k is None else k
         b, t = self.batch, min(self.block, count)
         if self.method != "blocked":

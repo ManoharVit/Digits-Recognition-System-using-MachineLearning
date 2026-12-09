@@ -172,6 +172,15 @@ def pca_knn(data: MNIST, split: DevelopmentSplit, out: Path) -> dict[str, Any]:
     x = normalized_features(data.train_images[split.train])
     v = normalized_features(data.train_images[split.validation])
     y, vy = data.train_labels[split.train], data.train_labels[split.validation]
+    raw = build_knn()
+    start = perf_counter()
+    raw.fit(x, y)
+    raw_fit_s = perf_counter() - start
+    raw_result = model_report(
+        class_predict(raw), v, vy, normalized_features(data.test_images), data.test_labels, out, "raw"
+    )
+    raw_result["fit_seconds"] = raw_fit_s
+    del raw
     results = []
     selected: tuple[Any, Any] | None = None
     best = -1.0
@@ -191,7 +200,7 @@ def pca_knn(data: MNIST, split: DevelopmentSplit, out: Path) -> dict[str, Any]:
         start = perf_counter()
         pred = predict_batches(class_predict(model), queries)
         val_s = perf_counter() - start
-        row = {
+        row: dict[str, Any] = {
             "dimensions": d,
             "pca_fit_transform_seconds": transform_fit_s,
             "validation_transform_seconds": transform_val_s,
@@ -222,7 +231,7 @@ def pca_knn(data: MNIST, split: DevelopmentSplit, out: Path) -> dict[str, Any]:
         artifact={"file": path.name, "bytes": path.stat().st_size, "sha256": sha256(path)},
         reload_parity=True,
     )
-    return {"candidates": results, "selected": result}
+    return {"raw_reference": raw_result, "candidates": results, "selected": result}
 
 
 def svm_experiment(data: MNIST, split: DevelopmentSplit, out: Path) -> dict[str, Any]:
@@ -287,9 +296,7 @@ def svm_experiment(data: MNIST, split: DevelopmentSplit, out: Path) -> dict[str,
         start = perf_counter()
         test_x = hog_features(data.test_images) if name == "hog" else test
         test_prep = perf_counter() - start
-        result = model_report(
-            class_predict(loaded), val_x, vy, test_x, data.test_labels, out, name
-        )
+        result = model_report(class_predict(loaded), val_x, vy, test_x, data.test_labels, out, name)
         result.update(
             C=chosen["C"],
             fit_seconds=chosen["fit_seconds"],
