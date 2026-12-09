@@ -1,0 +1,271 @@
+{
+  "schema": 1,
+  "source_commit": "961e4e266f0ac3b1a400e5a1b7cc49ad154202cd",
+  "workflow_run": 48373260100,
+  "complete": true,
+  "acceptance": {
+    "all_ci_jobs_passed": true,
+    "regression_tests_passed": true,
+    "wheel_assets_included": true,
+    "pinned_int8_artifact_verified": true,
+    "pinned_fp32_fallback_verified": true,
+    "all_live_api_status_checks": true,
+    "mouse_and_touch_actual_inference": true,
+    "png_and_jpeg_actual_inference": true,
+    "undo_clear_and_responsive": true,
+    "desktop_no_external_requests": true,
+    "cli_api_parity": true,
+    "explicit_fp32_fallback": true,
+    "missing_and_tampered_models_unready": true,
+    "lightweight_environment": true,
+    "http_p95_below_250_ms": true,
+    "independent_artifact_audit": true
+  },
+  "api_expected": {
+    "health": 200,
+    "ready": 200,
+    "model": 200,
+    "png": 200,
+    "jpeg": 200,
+    "blank": 422,
+    "corrupt": 400,
+    "unsupported_magic": 415,
+    "unsupported_mime": 415,
+    "decoded_limit": 413,
+    "encoded_limit": 413,
+    "body_limit_chunked": 413,
+    "host_rebinding": 403,
+    "foreign_origin": 403,
+    "null_origin": 403,
+    "missing_custom_header": 403,
+    "same_origin": 200,
+    "wrong_field": 400,
+    "duplicate_file": 400,
+    "docs_disabled": 404,
+    "cross_origin_preflight": 405,
+    "busy": 503,
+    "recovered_after_disconnect": 200
+  },
+  "independent_artifact_audit": {
+    "phase5_archive_id": 16318086649,
+    "phase5_archive_sha256": "bc33a37f94f787418f70c0c4866a9cce5acbb58c7d28aef42eaf13c6858e2cec",
+    "phase5_archive_bytes": 2413490,
+    "all_five_export_hashes_match": true,
+    "selected_int8_hash_matches": true,
+    "fp32_fallback_hash_matches": true,
+    "manifest_sha256": "11aad56cc06cd56cfbf7ee93b154f3911d45f42838247f281270e3d45fc15522",
+    "split_sha256": "195934590ce34871525d82225a0780115dc3137575e7a32cf5f8fa1297016773",
+    "all_representative_indices_in_train": true,
+    "phase6_archive_id": 16318980040,
+    "phase6_archive_sha256": "c5a8d0f927389ef1b28361c862c89711e6963a45c412af89910c2e96a9e86b10",
+    "phase6_archive_bytes": 295864,
+    "latency_samples_recalculated": 1000,
+    "median_ms": 2.7927930000046786,
+    "p95_ms": 3.0057895500021914,
+    "min_ms": 2.6092800000014904,
+    "max_ms": 3.929439000003754,
+    "screenshots_inspected": [
+      "desktop.png",
+      "mobile.png"
+    ],
+    "server_logs_inspected": [
+      "server.log",
+      "fallback.log",
+      "missing.log",
+      "tampered.log"
+    ]
+  },
+  "jobs": [
+    {
+      "id": 148550976833,
+      "name": "verify (base)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 148550977187,
+      "name": "verify (classical)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 148550977318,
+      "name": "verify (web)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 148550977452,
+      "name": "verify (inference)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 148550977489,
+      "name": "verify (runtime)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 148550977653,
+      "name": "verify (training)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 148551928909,
+      "name": "app-browser",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16318980040,
+      "name": "phase6-application-verification",
+      "size_in_bytes": 295864,
+      "expired": false,
+      "digest": "sha256:c5a8d0f927389ef1b28361c862c89711e6963a45c412af89910c2e96a9e86b10"
+    },
+    {
+      "id": 16318259449,
+      "name": "verified-mnist-splits",
+      "size_in_bytes": 172752,
+      "expired": false,
+      "digest": "sha256:f11b1e0669db7cfd79b7041cd705d616c8fe4fbd662a8bfbdf881eb5aab28f44"
+    }
+  ],
+  "results": [
+    {
+      "job_id": 148551928909,
+      "experiment": "interactive_application",
+      "environment": {
+        "git_commit": "961e4e266f0ac3b1a400e5a1b7cc49ad154202cd",
+        "python": "3.11.18",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "cpu": "AMD EPYC 9V74 80-Core Processor",
+        "cpu_affinity": 4,
+        "threads": {
+          "OMP_NUM_THREADS": "2",
+          "OPENBLAS_NUM_THREADS": "2",
+          "MKL_NUM_THREADS": "2",
+          "TF_NUM_INTRAOP_THREADS": "2",
+          "TF_NUM_INTEROP_THREADS": "1",
+          "CUDA_VISIBLE_DEVICES": "-1"
+        },
+        "packages": {
+          "fastapi": "0.165.2",
+          "opentelemetry-api": "1.46.1",
+          "greenlet": "3.5.6",
+          "python-multipart": "0.0.34",
+          "flatbuffers": "25.12.19",
+          "ai-edge-litert": "2.4.1",
+          "digitlab": "0.1.0.dev0",
+          "backports.strenum": "1.3.1",
+          "idna": "3.21",
+          "typing_extensions": "4.16.0",
+          "anyio": "4.16.0",
+          "uvicorn": "0.56.0",
+          "pydantic_core": "2.50.5",
+          "typing-inspection": "0.4.5",
+          "annotated-types": "0.8.0",
+          "ml_dtypes": "0.7.0",
+          "numpy": "2.4.6",
+          "pydantic": "2.14.4",
+          "tqdm": "4.70.1",
+          "click": "8.5.1",
+          "annotated-doc": "0.0.7",
+          "opencv-python-headless": "4.14.0.94",
+          "h11": "0.16.0",
+          "protobuf": "7.36.2",
+          "playwright": "1.65.3",
+          "pillow": "12.3.0",
+          "starlette": "1.10.0"
+        },
+        "preprocessing_version": "1.0"
+      },
+      "model_sha256": "b2d1ebb28f0949bd274bde9c8bf703f70574ac3674b4fbc8431bda7c75e1ac29",
+      "dataset_sha256": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+      "fixture_validation_index": 52786,
+      "api": {
+        "statuses": {
+          "health": 200,
+          "ready": 200,
+          "model": 200,
+          "png": 200,
+          "jpeg": 200,
+          "blank": 422,
+          "corrupt": 400,
+          "unsupported_magic": 415,
+          "unsupported_mime": 415,
+          "decoded_limit": 413,
+          "encoded_limit": 413,
+          "body_limit_chunked": 413,
+          "host_rebinding": 403,
+          "foreign_origin": 403,
+          "null_origin": 403,
+          "missing_custom_header": 403,
+          "same_origin": 200,
+          "wrong_field": 400,
+          "duplicate_file": 400,
+          "docs_disabled": 404,
+          "cross_origin_preflight": 405,
+          "busy": 503,
+          "recovered_after_disconnect": 200
+        },
+        "png_digit": 7,
+        "jpeg_digit": 7
+      },
+      "browser": {
+        "mouse_drawing": {
+          "intended": 7,
+          "observed": 7,
+          "parity": true
+        },
+        "upload_png": {
+          "intended": 7,
+          "observed": 7,
+          "parity": true
+        },
+        "upload_jpeg": {
+          "intended": 7,
+          "observed": 7,
+          "parity": true
+        },
+        "touch_drawing": {
+          "intended": 7,
+          "observed": 7,
+          "parity": true
+        },
+        "chromium_version": "159.0.8154.6",
+        "undo": true,
+        "clear_blank_rejection": true,
+        "responsive": true,
+        "external_requests": []
+      },
+      "http_benchmark": {
+        "warmups": 20,
+        "calls": 1000,
+        "median_ms": 2.7927930000046786,
+        "p95_ms": 3.0057895500021914
+      },
+      "cli_parity": true,
+      "fp32_fallback_parity": true,
+      "missing_unready": true,
+      "tampered_unready": true,
+      "tensorflow_present": false,
+      "keras_present": false
+    }
+  ],
+  "limitations": [
+    "Fixed digit-7 functional examples; not independent generalization",
+    "Emulated mobile only; Chromium only",
+    "No calibrated confidence",
+    "Upload timeout implemented but not separately tested",
+    "No full filesystem/syscall audit or exhaustive fuzzing",
+    "HTTP excludes browser rendering",
+    "Browser test dependency separately pinned; production lock unchanged",
+    "Model binaries in time-limited artifacts",
+    "Phase 7 not started"
+  ]
+}
