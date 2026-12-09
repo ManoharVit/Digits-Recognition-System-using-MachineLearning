@@ -86,7 +86,9 @@ def test_verifier_rejects_staged_legacy(tiny_repo: tuple[Path, str, dict[str, st
         verify(repo, commit, files)
 
 
-def test_verifier_rejects_hidden_worktree_change(tiny_repo: tuple[Path, str, dict[str, str]]) -> None:
+def test_verifier_rejects_hidden_worktree_change(
+    tiny_repo: tuple[Path, str, dict[str, str]],
+) -> None:
     repo, commit, files = tiny_repo
     subprocess.check_call(
         ["git", "-C", str(repo), "update-index", "--assume-unchanged", "original.txt"]

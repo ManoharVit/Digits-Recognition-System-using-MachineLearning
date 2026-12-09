@@ -221,17 +221,19 @@ def api_checks(port: int, engine: Engine, image: bytes, jpeg: bytes) -> dict[str
                 "Content-Length: 1000\r\n\r\nx"
             ).encode()
         )
-        response = b""
-        while b"\r\n" not in response:
+        raw_response = b""
+        while b"\r\n" not in raw_response:
             chunk = held.recv(4096)
             if not chunk:
                 break
-            response += chunk
-        assert response.startswith(b"HTTP/1.1 408"), response[:80]
+            raw_response += chunk
+        assert raw_response.startswith(b"HTTP/1.1 408"), raw_response[:80]
         outcomes["upload_timeout"] = 408
     expect(
         "missing_boundary",
-        request(port, PREDICT, "POST", b"invalid", {**HEADER, "Content-Type": "multipart/form-data"}),
+        request(
+            port, PREDICT, "POST", b"invalid", {**HEADER, "Content-Type": "multipart/form-data"}
+        ),
         400,
     )
     # Hold a partial body to verify bounded admission and recovery after disconnect.

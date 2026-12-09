@@ -29,10 +29,10 @@ def scan() -> dict[str, Any]:
         for line in git("ls-tree", "-r", "-z", commit).split(b"\0"):
             if not line:
                 continue
-            metadata, path = line.split(b"\t", 1)
+            metadata, raw_path = line.split(b"\t", 1)
             _, kind, sha = metadata.decode().split()
             if kind == "blob":
-                blobs.setdefault(sha, path.decode("utf-8", errors="replace"))
+                blobs.setdefault(sha, raw_path.decode("utf-8", errors="replace"))
     findings = []
     for sha, path in blobs.items():
         data = git("cat-file", "blob", sha)
@@ -56,7 +56,7 @@ def inventory() -> dict[str, Any]:
         {
             "name": d.metadata["Name"],
             "version": d.version,
-            "license": d.metadata.get("License-Expression") or d.metadata.get("License"),
+            "license": d.metadata["License-Expression"] or d.metadata["License"],
         }
         for d in sorted(importlib.metadata.distributions(), key=lambda d: d.metadata["Name"])
     ]
