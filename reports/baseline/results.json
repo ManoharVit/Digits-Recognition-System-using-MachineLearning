@@ -2,7 +2,7 @@
   "schema": 1,
   "source_commit": "aaea8d6d699ec9480562dbda4752f0e29a05d4c1",
   "workflow_run": 48361497520,
-  "complete": false,
+  "complete": true,
   "prerequisite_jobs": [
     {
       "id": 148508964003,
@@ -45,8 +45,8 @@
     {
       "id": 148509495633,
       "name": "benchmark (cnn, 2026, training)",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 148509495644,
@@ -69,49 +69,518 @@
     {
       "id": 148509495757,
       "name": "benchmark (svc, 42, classical)",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 148509495950,
       "name": "benchmark (cnn, 42, training)",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     }
   ],
+  "cnn_mean_test_accuracy": 0.9914333333333333,
+  "cnn_sample_std_accuracy": 0.0010214368964029852,
   "artifacts": [
     {
       "id": 16314215116,
       "name": "baseline-knn-42",
       "size_in_bytes": 14056923,
-      "expired": false
+      "expired": false,
+      "digest": "sha256:b345ac3b9ca34b964e30073961eb1343cd74e5a25ebaaf6cf385eabc50212cd0"
     },
     {
       "id": 16314035459,
       "name": "baseline-cnn-123",
       "size_in_bytes": 591943,
-      "expired": false
+      "expired": false,
+      "digest": "sha256:cc413af12d83ecb43196cb7a8eba1ae09f50f4508d7a43b6f27d0b0919cbb673"
     },
     {
       "id": 16313360550,
       "name": "baseline-subset-42",
       "size_in_bytes": 860200,
-      "expired": false
+      "expired": false,
+      "digest": "sha256:ba702986a9f29ef6113740976e04fb1b5e3d7690f7a579ac1c9ec2e9d65052f9"
+    },
+    {
+      "id": 16313155922,
+      "name": "baseline-svc-42",
+      "size_in_bytes": 3937622,
+      "expired": false,
+      "digest": "sha256:7715fcb1246100046e3c77919609c5be5c6cadeb46aec8cbd2406c59b081ed05"
+    },
+    {
+      "id": 16312349815,
+      "name": "baseline-cnn-2026",
+      "size_in_bytes": 592291,
+      "expired": false,
+      "digest": "sha256:94b2fc54138d30d31cc0297d536cbfff78350e2b122832a583eb118eb04a2cc3"
     },
     {
       "id": 16311654135,
       "name": "baseline-cnn-42",
       "size_in_bytes": 592560,
-      "expired": false
+      "expired": false,
+      "digest": "sha256:7fde4521c6bff30ac7fb9e402ea08d07b608d9cf0354bdc825b94e169811439f"
     },
     {
       "id": 16311499572,
       "name": "verified-mnist-splits",
       "size_in_bytes": 172752,
-      "expired": false
+      "expired": false,
+      "digest": "sha256:cc993616ab47d70ec33a6130ac1c74258d8659e6e818d6d2b06dba9ce3921196"
     }
   ],
   "results": [
+    {
+      "job_id": 148509495633,
+      "fit_seconds": 133.375259611,
+      "epochs": 17,
+      "best_epoch": 12,
+      "parameters": 34826,
+      "fit_count": 48000,
+      "preprocessing_seconds": 0.03231060800000307,
+      "test_preprocessing_seconds": 0.004307178999994221,
+      "save_reload_check_seconds": 0.0677200110000058,
+      "validation_prediction_seconds": 0.3644261920000247,
+      "test_prediction_seconds": 0.6167579850000209,
+      "validation": {
+        "count": 6000,
+        "accuracy": 0.9923333333333333,
+        "macro_f1": 0.9923172877872052,
+        "confusion_matrix": [
+          [
+            590,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            668,
+            0,
+            0,
+            0,
+            1,
+            1,
+            2,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            589,
+            1,
+            0,
+            0,
+            1,
+            2,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            3,
+            604,
+            0,
+            3,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            583,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0,
+            0,
+            536,
+            1,
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            590,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            2,
+            0,
+            0,
+            620,
+            0,
+            3
+          ],
+          [
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            582,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            592
+          ]
+        ],
+        "per_class": [
+          {
+            "digit": 0,
+            "precision": 0.9966216216216216,
+            "recall": 0.9949409780775716,
+            "f1": 0.9957805907172996,
+            "support": 593
+          },
+          {
+            "digit": 1,
+            "precision": 0.9940476190476191,
+            "recall": 0.9910979228486647,
+            "f1": 0.9925705794947994,
+            "support": 674
+          },
+          {
+            "digit": 2,
+            "precision": 0.9915824915824916,
+            "recall": 0.988255033557047,
+            "f1": 0.9899159663865545,
+            "support": 596
+          },
+          {
+            "digit": 3,
+            "precision": 0.9950576606260296,
+            "recall": 0.9853181076672104,
+            "f1": 0.9901639344262294,
+            "support": 613
+          },
+          {
+            "digit": 4,
+            "precision": 0.9914965986394558,
+            "recall": 0.9982876712328768,
+            "f1": 0.9948805460750852,
+            "support": 584
+          },
+          {
+            "digit": 5,
+            "precision": 0.988929889298893,
+            "recall": 0.988929889298893,
+            "f1": 0.988929889298893,
+            "support": 542
+          },
+          {
+            "digit": 6,
+            "precision": 0.9932659932659933,
+            "recall": 0.9966216216216216,
+            "f1": 0.9949409780775715,
+            "support": 592
+          },
+          {
+            "digit": 7,
+            "precision": 0.992,
+            "recall": 0.9904153354632588,
+            "f1": 0.991207034372502,
+            "support": 626
+          },
+          {
+            "digit": 8,
+            "precision": 0.9897959183673469,
+            "recall": 0.9948717948717949,
+            "f1": 0.9923273657289001,
+            "support": 585
+          },
+          {
+            "digit": 9,
+            "precision": 0.9899665551839465,
+            "recall": 0.9949579831932773,
+            "f1": 0.9924559932942163,
+            "support": 595
+          }
+        ]
+      },
+      "test": {
+        "count": 10000,
+        "accuracy": 0.9907,
+        "macro_f1": 0.9906433182852135,
+        "confusion_matrix": [
+          [
+            978,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1132,
+            2,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            2,
+            1018,
+            1,
+            0,
+            0,
+            0,
+            6,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            1004,
+            0,
+            2,
+            0,
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            975,
+            0,
+            1,
+            0,
+            1,
+            5
+          ],
+          [
+            0,
+            0,
+            1,
+            4,
+            0,
+            884,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            3,
+            2,
+            1,
+            0,
+            5,
+            2,
+            943,
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            3,
+            4,
+            1,
+            0,
+            1,
+            0,
+            1015,
+            2,
+            2
+          ],
+          [
+            2,
+            0,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            968,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            4,
+            4,
+            0,
+            5,
+            6,
+            990
+          ]
+        ],
+        "per_class": [
+          {
+            "digit": 0,
+            "precision": 0.9928934010152284,
+            "recall": 0.9979591836734694,
+            "f1": 0.9954198473282443,
+            "support": 980
+          },
+          {
+            "digit": 1,
+            "precision": 0.9938542581211589,
+            "recall": 0.9973568281938326,
+            "f1": 0.9956024626209323,
+            "support": 1135
+          },
+          {
+            "digit": 2,
+            "precision": 0.989310009718173,
+            "recall": 0.9864341085271318,
+            "f1": 0.9878699660359048,
+            "support": 1032
+          },
+          {
+            "digit": 3,
+            "precision": 0.994059405940594,
+            "recall": 0.994059405940594,
+            "f1": 0.994059405940594,
+            "support": 1010
+          },
+          {
+            "digit": 4,
+            "precision": 0.9898477157360406,
+            "recall": 0.9928716904276986,
+            "f1": 0.9913573970513473,
+            "support": 982
+          },
+          {
+            "digit": 5,
+            "precision": 0.9888143176733781,
+            "recall": 0.9910313901345291,
+            "f1": 0.9899216125419933,
+            "support": 892
+          },
+          {
+            "digit": 6,
+            "precision": 0.9968287526427061,
+            "recall": 0.9843423799582464,
+            "f1": 0.990546218487395,
+            "support": 958
+          },
+          {
+            "digit": 7,
+            "precision": 0.9873540856031129,
+            "recall": 0.9873540856031129,
+            "f1": 0.9873540856031129,
+            "support": 1028
+          },
+          {
+            "digit": 8,
+            "precision": 0.9817444219066938,
+            "recall": 0.9938398357289527,
+            "f1": 0.9877551020408163,
+            "support": 974
+          },
+          {
+            "digit": 9,
+            "precision": 0.9919839679358717,
+            "recall": 0.981169474727453,
+            "f1": 0.9865470852017938,
+            "support": 1009
+          }
+        ]
+      },
+      "timing": {
+        "warmup_calls": 20,
+        "single_calls": 1000,
+        "median_ms": 3.1160279999937757,
+        "p95_ms": 3.2053380000050424,
+        "batch_size": 200,
+        "batch_repetitions": 5,
+        "batch_throughput_per_second": 14995.469119020026
+      },
+      "artifact": {
+        "file": "best.keras",
+        "bytes": 452725,
+        "sha256": "3a0dd471307bb3aab2159777036129d33ac997846a14ae220db54400d0ec0d0c"
+      },
+      "reload_parity": true,
+      "algorithm": "cnn",
+      "seed": 2026,
+      "dataset_sha256": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+      "split_seed": 42,
+      "split_sha256": "195934590ce34871525d82225a0780115dc3137575e7a32cf5f8fa1297016773",
+      "environment": {
+        "git_commit": "aaea8d6d699ec9480562dbda4752f0e29a05d4c1",
+        "python": "3.11.18",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "cpu": "AMD EPYC 9V74 80-Core Processor",
+        "cpu_affinity": 4,
+        "threads": {
+          "OMP_NUM_THREADS": "2",
+          "OPENBLAS_NUM_THREADS": "2",
+          "MKL_NUM_THREADS": "2",
+          "TF_NUM_INTRAOP_THREADS": "2",
+          "TF_NUM_INTEROP_THREADS": "1",
+          "CUDA_VISIBLE_DEVICES": "-1"
+        },
+        "preprocessing_version": "1.0"
+      },
+      "peak_process_rss_mib": 1447.5625
+    },
     {
       "job_id": 148509495644,
       "fit_count": 2000,
@@ -1467,6 +1936,899 @@
         "preprocessing_version": "1.0"
       },
       "peak_process_rss_mib": 506.83203125
+    },
+    {
+      "job_id": 148509495757,
+      "fit_seconds": 68.11455418999992,
+      "fit_count": 48000,
+      "preprocessing_seconds": 0.05477721500005828,
+      "test_preprocessing_seconds": 0.007675975999973161,
+      "save_reload_check_seconds": 0.5508537860000615,
+      "validation_prediction_seconds": 11.421063735000075,
+      "test_prediction_seconds": 19.04060261099994,
+      "validation": {
+        "count": 6000,
+        "accuracy": 0.938,
+        "macro_f1": 0.9371107862071199,
+        "confusion_matrix": [
+          [
+            574,
+            1,
+            1,
+            3,
+            1,
+            5,
+            1,
+            3,
+            2,
+            2
+          ],
+          [
+            0,
+            664,
+            2,
+            1,
+            0,
+            1,
+            1,
+            2,
+            2,
+            1
+          ],
+          [
+            7,
+            2,
+            555,
+            8,
+            4,
+            2,
+            6,
+            4,
+            8,
+            0
+          ],
+          [
+            2,
+            3,
+            9,
+            575,
+            0,
+            14,
+            1,
+            2,
+            4,
+            3
+          ],
+          [
+            1,
+            2,
+            2,
+            0,
+            552,
+            1,
+            4,
+            2,
+            1,
+            19
+          ],
+          [
+            7,
+            5,
+            5,
+            18,
+            2,
+            485,
+            6,
+            0,
+            10,
+            4
+          ],
+          [
+            6,
+            1,
+            5,
+            0,
+            5,
+            12,
+            562,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            2,
+            6,
+            1,
+            4,
+            2,
+            0,
+            595,
+            1,
+            15
+          ],
+          [
+            3,
+            11,
+            5,
+            21,
+            5,
+            11,
+            1,
+            3,
+            525,
+            0
+          ],
+          [
+            3,
+            5,
+            2,
+            9,
+            18,
+            1,
+            0,
+            12,
+            4,
+            541
+          ]
+        ],
+        "per_class": [
+          {
+            "digit": 0,
+            "precision": 0.9519071310116086,
+            "recall": 0.9679595278246206,
+            "f1": 0.959866220735786,
+            "support": 593
+          },
+          {
+            "digit": 1,
+            "precision": 0.9540229885057471,
+            "recall": 0.9851632047477745,
+            "f1": 0.9693430656934308,
+            "support": 674
+          },
+          {
+            "digit": 2,
+            "precision": 0.9375,
+            "recall": 0.9312080536912751,
+            "f1": 0.9343434343434343,
+            "support": 596
+          },
+          {
+            "digit": 3,
+            "precision": 0.9040880503144654,
+            "recall": 0.9380097879282219,
+            "f1": 0.9207365892714171,
+            "support": 613
+          },
+          {
+            "digit": 4,
+            "precision": 0.934010152284264,
+            "recall": 0.9452054794520548,
+            "f1": 0.9395744680851065,
+            "support": 584
+          },
+          {
+            "digit": 5,
+            "precision": 0.9082397003745318,
+            "recall": 0.8948339483394834,
+            "f1": 0.9014869888475836,
+            "support": 542
+          },
+          {
+            "digit": 6,
+            "precision": 0.9656357388316151,
+            "recall": 0.9493243243243243,
+            "f1": 0.9574105621805793,
+            "support": 592
+          },
+          {
+            "digit": 7,
+            "precision": 0.9550561797752809,
+            "recall": 0.950479233226837,
+            "f1": 0.9527622097678143,
+            "support": 626
+          },
+          {
+            "digit": 8,
+            "precision": 0.9408602150537635,
+            "recall": 0.8974358974358975,
+            "f1": 0.9186351706036746,
+            "support": 585
+          },
+          {
+            "digit": 9,
+            "precision": 0.9247863247863248,
+            "recall": 0.9092436974789916,
+            "f1": 0.9169491525423729,
+            "support": 595
+          }
+        ]
+      },
+      "test": {
+        "count": 10000,
+        "accuracy": 0.9389,
+        "macro_f1": 0.9379691823501585,
+        "confusion_matrix": [
+          [
+            957,
+            0,
+            5,
+            3,
+            1,
+            6,
+            5,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1122,
+            2,
+            2,
+            0,
+            1,
+            2,
+            1,
+            5,
+            0
+          ],
+          [
+            8,
+            4,
+            966,
+            14,
+            6,
+            3,
+            7,
+            7,
+            15,
+            2
+          ],
+          [
+            2,
+            2,
+            16,
+            947,
+            1,
+            20,
+            1,
+            8,
+            12,
+            1
+          ],
+          [
+            1,
+            1,
+            11,
+            1,
+            933,
+            1,
+            4,
+            2,
+            2,
+            26
+          ],
+          [
+            8,
+            3,
+            3,
+            35,
+            6,
+            800,
+            9,
+            3,
+            19,
+            6
+          ],
+          [
+            9,
+            1,
+            7,
+            1,
+            6,
+            17,
+            915,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            10,
+            20,
+            10,
+            13,
+            1,
+            0,
+            951,
+            4,
+            18
+          ],
+          [
+            6,
+            7,
+            10,
+            25,
+            7,
+            30,
+            7,
+            7,
+            872,
+            3
+          ],
+          [
+            5,
+            5,
+            3,
+            10,
+            32,
+            5,
+            0,
+            17,
+            6,
+            926
+          ]
+        ],
+        "per_class": [
+          {
+            "digit": 0,
+            "precision": 0.9598796389167502,
+            "recall": 0.976530612244898,
+            "f1": 0.9681335356600911,
+            "support": 980
+          },
+          {
+            "digit": 1,
+            "precision": 0.9714285714285714,
+            "recall": 0.9885462555066079,
+            "f1": 0.9799126637554585,
+            "support": 1135
+          },
+          {
+            "digit": 2,
+            "precision": 0.9261744966442953,
+            "recall": 0.936046511627907,
+            "f1": 0.9310843373493976,
+            "support": 1032
+          },
+          {
+            "digit": 3,
+            "precision": 0.9036259541984732,
+            "recall": 0.9376237623762376,
+            "f1": 0.9203109815354713,
+            "support": 1010
+          },
+          {
+            "digit": 4,
+            "precision": 0.9283582089552239,
+            "recall": 0.9501018329938901,
+            "f1": 0.9391041771514846,
+            "support": 982
+          },
+          {
+            "digit": 5,
+            "precision": 0.9049773755656109,
+            "recall": 0.8968609865470852,
+            "f1": 0.9009009009009009,
+            "support": 892
+          },
+          {
+            "digit": 6,
+            "precision": 0.9631578947368421,
+            "recall": 0.9551148225469729,
+            "f1": 0.9591194968553459,
+            "support": 958
+          },
+          {
+            "digit": 7,
+            "precision": 0.9529058116232465,
+            "recall": 0.9250972762645915,
+            "f1": 0.9387956564659428,
+            "support": 1028
+          },
+          {
+            "digit": 8,
+            "precision": 0.9306296691568837,
+            "recall": 0.8952772073921971,
+            "f1": 0.9126111983254841,
+            "support": 974
+          },
+          {
+            "digit": 9,
+            "precision": 0.9420142421159715,
+            "recall": 0.9177403369672944,
+            "f1": 0.929718875502008,
+            "support": 1009
+          }
+        ]
+      },
+      "timing": {
+        "warmup_calls": 20,
+        "single_calls": 1000,
+        "median_ms": 2.1065054999667154,
+        "p95_ms": 2.135096100022338,
+        "batch_size": 200,
+        "batch_repetitions": 5,
+        "batch_throughput_per_second": 524.5774584965088
+      },
+      "artifact": {
+        "file": "model.joblib",
+        "bytes": 3855389,
+        "sha256": "e1daee3a30f2ff7f205c4e8660a037bbe70c5f4992b410b1212a7dabce39a939"
+      },
+      "reload_parity": true,
+      "algorithm": "svc",
+      "seed": 42,
+      "dataset_sha256": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+      "split_seed": 42,
+      "split_sha256": "195934590ce34871525d82225a0780115dc3137575e7a32cf5f8fa1297016773",
+      "environment": {
+        "git_commit": "aaea8d6d699ec9480562dbda4752f0e29a05d4c1",
+        "python": "3.11.18",
+        "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+        "cpu": "Intel(R) Xeon(R) 6975P-C",
+        "cpu_affinity": 4,
+        "threads": {
+          "OMP_NUM_THREADS": "2",
+          "OPENBLAS_NUM_THREADS": "2",
+          "MKL_NUM_THREADS": "2",
+          "TF_NUM_INTRAOP_THREADS": "2",
+          "TF_NUM_INTEROP_THREADS": "1",
+          "CUDA_VISIBLE_DEVICES": "-1"
+        },
+        "preprocessing_version": "1.0"
+      },
+      "peak_process_rss_mib": 929.03515625
+    },
+    {
+      "job_id": 148509495950,
+      "fit_seconds": 98.71235656599998,
+      "epochs": 21,
+      "best_epoch": 16,
+      "parameters": 34826,
+      "fit_count": 48000,
+      "preprocessing_seconds": 0.029471532999991723,
+      "test_preprocessing_seconds": 0.004477490999988731,
+      "save_reload_check_seconds": 0.05555345799996303,
+      "validation_prediction_seconds": 0.24720467999998164,
+      "test_prediction_seconds": 0.412653774999967,
+      "validation": {
+        "count": 6000,
+        "accuracy": 0.992,
+        "macro_f1": 0.9919577798455554,
+        "confusion_matrix": [
+          [
+            592,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            667,
+            0,
+            1,
+            0,
+            1,
+            1,
+            2,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            590,
+            1,
+            0,
+            0,
+            0,
+            1,
+            2,
+            1
+          ],
+          [
+            1,
+            0,
+            0,
+            609,
+            0,
+            2,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0,
+            578,
+            0,
+            0,
+            2,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            537,
+            1,
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            0,
+            1,
+            0,
+            0,
+            2,
+            587,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            623,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            2,
+            0,
+            580,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            2,
+            2,
+            0,
+            1,
+            0,
+            589
+          ]
+        ],
+        "per_class": [
+          {
+            "digit": 0,
+            "precision": 0.9932885906040269,
+            "recall": 0.9983136593591906,
+            "f1": 0.9957947855340622,
+            "support": 593
+          },
+          {
+            "digit": 1,
+            "precision": 0.9955223880597015,
+            "recall": 0.9896142433234422,
+            "f1": 0.9925595238095237,
+            "support": 674
+          },
+          {
+            "digit": 2,
+            "precision": 0.9932659932659933,
+            "recall": 0.9899328859060402,
+            "f1": 0.9915966386554622,
+            "support": 596
+          },
+          {
+            "digit": 3,
+            "precision": 0.9950980392156863,
+            "recall": 0.9934747145187602,
+            "f1": 0.9942857142857143,
+            "support": 613
+          },
+          {
+            "digit": 4,
+            "precision": 0.996551724137931,
+            "recall": 0.9897260273972602,
+            "f1": 0.9931271477663229,
+            "support": 584
+          },
+          {
+            "digit": 5,
+            "precision": 0.9871323529411765,
+            "recall": 0.9907749077490775,
+            "f1": 0.9889502762430941,
+            "support": 542
+          },
+          {
+            "digit": 6,
+            "precision": 0.9932318104906938,
+            "recall": 0.9915540540540541,
+            "f1": 0.992392223161454,
+            "support": 592
+          },
+          {
+            "digit": 7,
+            "precision": 0.9888888888888889,
+            "recall": 0.9952076677316294,
+            "f1": 0.9920382165605096,
+            "support": 626
+          },
+          {
+            "digit": 8,
+            "precision": 0.9863945578231292,
+            "recall": 0.9914529914529915,
+            "f1": 0.9889173060528559,
+            "support": 585
+          },
+          {
+            "digit": 9,
+            "precision": 0.9899159663865547,
+            "recall": 0.9899159663865547,
+            "f1": 0.9899159663865547,
+            "support": 595
+          }
+        ]
+      },
+      "test": {
+        "count": 10000,
+        "accuracy": 0.991,
+        "macro_f1": 0.9909132788234025,
+        "confusion_matrix": [
+          [
+            977,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1128,
+            1,
+            2,
+            0,
+            2,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1022,
+            0,
+            0,
+            0,
+            0,
+            8,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1005,
+            0,
+            3,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            970,
+            0,
+            3,
+            2,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            1,
+            6,
+            0,
+            880,
+            2,
+            1,
+            1,
+            1
+          ],
+          [
+            2,
+            2,
+            0,
+            0,
+            2,
+            2,
+            948,
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            2,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1022,
+            1,
+            1
+          ],
+          [
+            2,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            2,
+            965,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            4,
+            5,
+            0,
+            4,
+            3,
+            993
+          ]
+        ],
+        "per_class": [
+          {
+            "digit": 0,
+            "precision": 0.9959225280326198,
+            "recall": 0.996938775510204,
+            "f1": 0.9964303926568078,
+            "support": 980
+          },
+          {
+            "digit": 1,
+            "precision": 0.9955869373345102,
+            "recall": 0.9938325991189427,
+            "f1": 0.9947089947089947,
+            "support": 1135
+          },
+          {
+            "digit": 2,
+            "precision": 0.9961013645224172,
+            "recall": 0.9903100775193798,
+            "f1": 0.9931972789115647,
+            "support": 1032
+          },
+          {
+            "digit": 3,
+            "precision": 0.9901477832512315,
+            "recall": 0.995049504950495,
+            "f1": 0.9925925925925926,
+            "support": 1010
+          },
+          {
+            "digit": 4,
+            "precision": 0.9938524590163934,
+            "recall": 0.9877800407331976,
+            "f1": 0.9908069458631257,
+            "support": 982
+          },
+          {
+            "digit": 5,
+            "precision": 0.9854423292273237,
+            "recall": 0.9865470852017937,
+            "f1": 0.9859943977591036,
+            "support": 892
+          },
+          {
+            "digit": 6,
+            "precision": 0.9937106918238994,
+            "recall": 0.9895615866388309,
+            "f1": 0.99163179916318,
+            "support": 958
+          },
+          {
+            "digit": 7,
+            "precision": 0.980806142034549,
+            "recall": 0.9941634241245136,
+            "f1": 0.9874396135265701,
+            "support": 1028
+          },
+          {
+            "digit": 8,
+            "precision": 0.9887295081967213,
+            "recall": 0.9907597535934292,
+            "f1": 0.9897435897435898,
+            "support": 974
+          },
+          {
+            "digit": 9,
+            "precision": 0.9890438247011952,
+            "recall": 0.9841427155599604,
+            "f1": 0.9865871833084948,
+            "support": 1009
+          }
+        ]
+      },
+      "timing": {
+        "warmup_calls": 20,
+        "single_calls": 1000,
+        "median_ms": 1.9878909999988537,
+        "p95_ms": 2.1269991000337996,
+        "batch_size": 200,
+        "batch_repetitions": 5,
+        "batch_throughput_per_second": 21306.5768183431
+      },
+      "artifact": {
+        "file": "best.keras",
+        "bytes": 452725,
+        "sha256": "57ffeba82c76fd54e32e9057446105596e9b8a8ad9b4ac2f882ef2fd1b0db4ae"
+      },
+      "reload_parity": true,
+      "algorithm": "cnn",
+      "seed": 42,
+      "dataset_sha256": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+      "split_seed": 42,
+      "split_sha256": "195934590ce34871525d82225a0780115dc3137575e7a32cf5f8fa1297016773",
+      "environment": {
+        "git_commit": "aaea8d6d699ec9480562dbda4752f0e29a05d4c1",
+        "python": "3.11.18",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "cpu": "AMD EPYC 9V45 96-Core Processor",
+        "cpu_affinity": 4,
+        "threads": {
+          "OMP_NUM_THREADS": "2",
+          "OPENBLAS_NUM_THREADS": "2",
+          "MKL_NUM_THREADS": "2",
+          "TF_NUM_INTRAOP_THREADS": "2",
+          "TF_NUM_INTEROP_THREADS": "1",
+          "CUDA_VISIBLE_DEVICES": "-1"
+        },
+        "preprocessing_version": "1.0"
+      },
+      "peak_process_rss_mib": 1441.09765625
     }
   ]
 }
