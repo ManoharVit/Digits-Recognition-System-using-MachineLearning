@@ -52,8 +52,8 @@ def request(
 
 def multipart(data: bytes, mime: str = "image/png", name: str = "image") -> bytes:
     prefix = (
-        f"--{BOUNDARY}\r\nContent-Disposition: form-data; name=\"{name}\"; "
-        f"filename=\"fixture.png\"\r\nContent-Type: {mime}\r\n\r\n"
+        f'--{BOUNDARY}\r\nContent-Disposition: form-data; name="{name}"; '
+        f'filename="fixture.png"\r\nContent-Type: {mime}\r\n\r\n'
     ).encode()
     return prefix + data + f"\r\n--{BOUNDARY}--\r\n".encode()
 
@@ -81,9 +81,19 @@ def server(directory: Path, log: Path, variant: str = "int8") -> Iterator[int]:
         port = int(probe.getsockname()[1])
     with log.open("w") as stream:
         proc = subprocess.Popen(
-            [sys.executable, "-m", "digitlab.web", "--model-dir", str(directory),
-             "--model", variant, "--port", str(port)],
-            stdout=stream, stderr=subprocess.STDOUT,
+            [
+                sys.executable,
+                "-m",
+                "digitlab.web",
+                "--model-dir",
+                str(directory),
+                "--model",
+                variant,
+                "--port",
+                str(port),
+            ],
+            stdout=stream,
+            stderr=subprocess.STDOUT,
         )
         try:
             for _ in range(200):
@@ -109,8 +119,14 @@ def server(directory: Path, log: Path, variant: str = "int8") -> Iterator[int]:
 def parity(result: Any, engine: Engine, data: bytes) -> None:
     direct = engine.predict(data).model_dump()
     for name in (
-        "status", "digit", "score", "class_scores", "preview", "model_id",
-        "model_version", "preprocessing_version",
+        "status",
+        "digit",
+        "score",
+        "class_scores",
+        "preview",
+        "model_id",
+        "model_version",
+        "preprocessing_version",
     ):
         assert result[name] == direct[name], name
     assert len(result["class_scores"]) == 10
@@ -144,8 +160,14 @@ def api_checks(port: int, engine: Engine, image: bytes, jpeg: bytes) -> dict[str
     expect("encoded_limit", predict(port, b"x" * (MAX_ENCODED_BYTES + 1)), 413)
     expect(
         "body_limit_chunked",
-        request(port, PREDICT, "POST", iter([b"x" * MAX_BODY, b"y"]),
-                {**HEADER, "Content-Type": MULTIPART}, chunked=True),
+        request(
+            port,
+            PREDICT,
+            "POST",
+            iter([b"x" * MAX_BODY, b"y"]),
+            {**HEADER, "Content-Type": MULTIPART},
+            chunked=True,
+        ),
         413,
     )
     expect("host_rebinding", predict(port, image, extra={"Host": "evil.example"}), 403)
@@ -159,30 +181,45 @@ def api_checks(port: int, engine: Engine, image: bytes, jpeg: bytes) -> dict[str
     expect("same_origin", predict(port, image, extra={"Origin": f"http://127.0.0.1:{port}"}), 200)
     expect(
         "wrong_field",
-        request(port, PREDICT, "POST", multipart(image, name="other"),
-                {**HEADER, "Content-Type": MULTIPART}),
+        request(
+            port,
+            PREDICT,
+            "POST",
+            multipart(image, name="other"),
+            {**HEADER, "Content-Type": MULTIPART},
+        ),
         400,
     )
     expect(
         "duplicate_file",
-        request(port, PREDICT, "POST",
-                multipart(image).rsplit(f"--{BOUNDARY}--".encode(), 1)[0] + multipart(image),
-                {**HEADER, "Content-Type": MULTIPART}),
+        request(
+            port,
+            PREDICT,
+            "POST",
+            multipart(image).rsplit(f"--{BOUNDARY}--".encode(), 1)[0] + multipart(image),
+            {**HEADER, "Content-Type": MULTIPART},
+        ),
         400,
     )
     expect("docs_disabled", request(port, "/docs"), 404)
     expect(
         "cross_origin_preflight",
-        request(port, PREDICT, "OPTIONS", headers={"Origin": "https://evil.example",
-                "Access-Control-Request-Method": "POST"}),
+        request(
+            port,
+            PREDICT,
+            "OPTIONS",
+            headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"},
+        ),
         405,
     )
     # Hold a partial body to verify bounded admission and recovery after disconnect.
     with socket.create_connection(("127.0.0.1", port), timeout=5) as held:
         held.sendall(
-            (f"POST {PREDICT} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n"
-             f"Content-Type: {MULTIPART}\r\nX-DigitLab-Request: 1\r\n"
-             "Content-Length: 1000\r\n\r\nx").encode()
+            (
+                f"POST {PREDICT} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n"
+                f"Content-Type: {MULTIPART}\r\nX-DigitLab-Request: 1\r\n"
+                "Content-Length: 1000\r\n\r\nx"
+            ).encode()
         )
         sleep(0.1)
         expect("busy", predict(port, image), 503)
@@ -207,9 +244,14 @@ def browser_checks(
         browser = pw.chromium.launch()
         page = browser.new_page(viewport={"width": 1100, "height": 900})
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.on("request", lambda req: external.append(req.url) if not req.url.startswith(
-            (url + "/", "blob:", "data:")
-        ) else None)
+        page.on(
+            "request",
+            lambda req: (
+                external.append(req.url)
+                if not req.url.startswith((url + "/", "blob:", "data:"))
+                else None
+            ),
+        )
         page.goto(url)
         page.wait_for_function("!document.getElementById('predict').disabled")
         canvas = page.locator("#drawing")
@@ -271,7 +313,9 @@ def browser_checks(
             rows[f"upload_{kind}"] = {"intended": 7, "observed": result["digit"], "parity": True}
         page.screenshot(path=str(out / "upload.png"), full_page=True)
         touch = browser.new_context(
-            viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True,
+            viewport={"width": 390, "height": 844},
+            is_mobile=True,
+            has_touch=True,
             device_scale_factor=1,
         )
         mobile = touch.new_page()
@@ -283,11 +327,15 @@ def browser_checks(
         cdp = touch.new_cdp_session(mobile)
         points = [(0.23, 0.2), (0.75, 0.2), (0.35, 0.8)]
         for i, (a, b) in enumerate(points):
-            cdp.send("Input.dispatchTouchEvent", {
-                "type": "touchStart" if i == 0 else "touchMove",
-                "touchPoints": [{"x": box["x"] + a * box["width"],
-                                 "y": box["y"] + b * box["height"]}],
-            })
+            cdp.send(
+                "Input.dispatchTouchEvent",
+                {
+                    "type": "touchStart" if i == 0 else "touchMove",
+                    "touchPoints": [
+                        {"x": box["x"] + a * box["width"], "y": box["y"] + b * box["height"]}
+                    ],
+                },
+            )
         cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
         data = base64.b64decode(
             mobile.locator("#drawing").evaluate("(c) => c.toDataURL()").split(",", 1)[1]
@@ -315,9 +363,12 @@ def benchmark(port: int, data: bytes) -> dict[str, Any]:
             start = perf_counter()
             assert predict(port, data)[0] == 200
             times.append((perf_counter() - start) * 1000)
-    result = {
-        "warmups": 20, "calls": len(times), "median_ms": float(np.median(times)),
-        "p95_ms": float(np.percentile(times, 95)), "latency_ms": times,
+    result: dict[str, Any] = {
+        "warmups": 20,
+        "calls": len(times),
+        "median_ms": float(np.median(times)),
+        "p95_ms": float(np.percentile(times, 95)),
+        "latency_ms": times,
     }
     assert result["p95_ms"] < 250
     return result
@@ -344,10 +395,20 @@ def main() -> None:
         fixture.write_bytes(image)
         with server(args.models, out / "server.log") as port:
             api = api_checks(port, engine, image, jpeg)
-            cli = json.loads(subprocess.check_output(
-                [sys.executable, "-m", "digitlab.web", "--model-dir", str(args.models),
-                 "--predict", str(fixture)], text=True,
-            ))
+            cli = json.loads(
+                subprocess.check_output(
+                    [
+                        sys.executable,
+                        "-m",
+                        "digitlab.web",
+                        "--model-dir",
+                        str(args.models),
+                        "--predict",
+                        str(fixture),
+                    ],
+                    text=True,
+                )
+            )
             parity(cli, engine, image)
             browser = browser_checks(port, engine, image, jpeg, out)
             timings = benchmark(port, image)

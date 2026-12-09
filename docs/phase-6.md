@@ -69,3 +69,25 @@ Reference: https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events
 https://starlette.dev/requests/
 https://playwright.dev/python/docs/ci
 https://github.com/actions/download-artifact
+
+## Run locally (development branch)
+
+After checking out feat/phase-6-interactive-app and installing Python 3.11
+and uv, retrieve the exact Phase 5 artifact with authenticated GitHub CLI:
+
+    gh run download 48368904007 -n cnn-export -D models
+    uv sync --locked --no-dev --extra inference --extra web
+    uv run --no-sync python -m digitlab.web --model-dir models
+
+Open http://127.0.0.1:8765 in your browser. Model files may also be manually
+extracted from the linked Phase 5 CI artifact into the trusted models
+directory; only the two pinned .tflite files are needed. Do not point
+the launcher at a public interface or proxy it to external users.
+Once dependencies and artifacts are installed, inference works offline.
+For command-line inference:
+
+    uv run --no-sync python -m digitlab.web --model-dir models --predict digit.png
+
+Select --model fp32 explicitly to use the verified fallback. A missing or
+invalid selected file causes unready status, rather than silent substitution.
+CI artifact retention is finite; permanent binary distribution is Phase 7.

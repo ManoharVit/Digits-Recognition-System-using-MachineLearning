@@ -70,10 +70,9 @@ class LocalGuard:
             await self.app(scope, receive, secured)
             return
         origins = headers.getlist("origin")
-        if (
-            (origins and origins != [f"http://{hosts[0]}"])
-            or headers.getlist("x-digitlab-request") != ["1"]
-        ):
+        if (origins and origins != [f"http://{hosts[0]}"]) or headers.getlist(
+            "x-digitlab-request"
+        ) != ["1"]:
             await reject(403, "Same-origin request required")
             return
         if headers.get("content-type", "").split(";", 1)[0].strip() != "multipart/form-data":
@@ -194,11 +193,7 @@ def create_app(directory: Path, variant: str = "int8", port: int = 8765) -> Fast
             raise HTTPException(400, "Malformed multipart image") from exc
         try:
             items = form.multi_items()
-            if (
-                len(items) != 1
-                or items[0][0] != "image"
-                or not isinstance(items[0][1], UploadFile)
-            ):
+            if len(items) != 1 or items[0][0] != "image" or not isinstance(items[0][1], UploadFile):
                 raise HTTPException(400, "Exactly one image file required")
             upload = items[0][1]
             if upload.content_type not in ("image/png", "image/jpeg"):

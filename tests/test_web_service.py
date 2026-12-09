@@ -27,7 +27,9 @@ def sample(blank=False):
     return buf.getvalue()
 
 
-@pytest.mark.parametrize(("score", "status", "digit"), [(0.9, "accepted", 7), (0.4, "uncertain", None)])
+@pytest.mark.parametrize(
+    ("score", "status", "digit"), [(0.9, "accepted", 7), (0.4, "uncertain", None)]
+)
 def test_shared_prediction_contract(score, status, digit) -> None:
     engine = Engine(SPECS["int8"], FakeScorer(score))
     result = engine.predict(sample())
