@@ -1,7 +1,7 @@
 name: DigitLab CI and initial release
 on:
   push:
-    branches: [main, "chore/phase-7-release-candidate"]
+    branches: [main, "chore/phase-7-release-candidate", "feat/post-release-portfolio"]
   pull_request:
     branches: [main]
   workflow_dispatch:

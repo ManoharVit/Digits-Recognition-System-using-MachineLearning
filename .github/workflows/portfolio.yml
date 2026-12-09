@@ -1,0 +1,111 @@
+name: Portfolio notebook and Pages
+on:
+  push:
+    branches: [main, "feat/post-release-portfolio"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  OMP_NUM_THREADS: "2"
+  OPENBLAS_NUM_THREADS: "2"
+  MPLBACKEND: Agg
+
+jobs:
+  build-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - run: python -m pip install uv==0.10.0
+      - run: uv sync --locked --extra classical --extra inference --extra web
+      - name: Verify wrappers and historical bytes
+        run: |
+          python tools/verify_baseline.py
+          uv run --no-sync python predict.py --help
+          uv run --no-sync python 'digits_recognition (1).py' --help
+      - name: Install separate pinned authoring and browser tools
+        run: |
+          uv pip install nbconvert==7.16.6 ipykernel==6.29.5 python-docx==1.2.0 playwright==1.65.3
+          uv run --no-sync python -m playwright install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libreoffice-writer
+      - name: Retrieve the published FP32 and INT8 models
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir -p runs/models
+          gh release download v0.1.0 --repo "$GH_REPO" --pattern '*.tflite' --pattern 'MODEL-SHA256SUMS' -D runs/models
+          (cd runs/models && sha256sum --check MODEL-SHA256SUMS)
+          curl --fail --location --retry 2 --max-time 120 --output /tmp/mnist.npz https://storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz
+      - name: Execute reproducible notebook
+        run: |
+          uv run --no-sync python -m ipykernel install --sys-prefix --name python3
+          uv run --no-sync jupyter nbconvert --to notebook --execute 'Digits_Recognition (2).ipynb' --output notebook.ipynb --output-dir runs --ExecutePreprocessor.timeout=120
+      - name: Build website and exact CNN weights
+        run: |
+          uv run --no-sync python -m tools.build_portfolio runs/models /tmp/mnist.npz runs/portfolio runs/portfolio-tests
+          uv run --no-sync python -m tools.portfolio_report runs/portfolio --figures-only
+      - name: Execute modern Python wrappers against real data
+        run: |
+          uv run --no-sync python predict.py --model-dir runs/models --predict runs/portfolio-tests/fixture.png > runs/wrapper-prediction.json
+          uv run --no-sync python "digits_recognition (1).py" baseline subset /tmp/mnist.npz runs/wrapper-benchmark
+          python -c 'import json; p=json.load(open("runs/wrapper-prediction.json")); assert p["model_id"]=="digitlab-cnn02-int8-300" and len(p["class_scores"])==10; r=json.load(open("runs/wrapper-benchmark/report.json")); assert r["reload_parity"] and r["algorithm"]=="subset"'
+      - name: Verify canonical CNN parity, mouse/touch and file uploads
+        run: uv run --no-sync python -m tools.check_portfolio runs/portfolio runs/portfolio-tests
+      - name: Build professional report
+        run: |
+          uv run --no-sync python -m tools.portfolio_report runs/portfolio
+          libreoffice -env:UserInstallation=file:///tmp/digitlab-lo --headless --convert-to pdf --outdir runs/portfolio runs/portfolio/report.docx
+          cp runs/notebook.ipynb runs/portfolio/notebook.ipynb
+          test -s runs/portfolio/report.pdf
+          test -s runs/portfolio/report.docx
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: portfolio-preview
+          path: runs/portfolio/
+          if-no-files-found: warn
+          retention-days: 30
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: runs/portfolio
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build-preview
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
+        with:
+          enablement: true
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
+        id: deployment
+      - name: Verify public site response
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          curl --fail --location --retry 5 --retry-all-errors --max-time 60 "$SITE_URL" -o /tmp/index.html
+          grep -F "Handwritten digits. Measured engineering." /tmp/index.html
+          curl --fail --location --retry 5 --retry-all-errors --max-time 60 "${SITE_URL%/}/browser-evidence.json"
