@@ -84,7 +84,7 @@ class ExactKNN:
         if self.method != "blocked":
             # Widened fit matrix and delta, reduction, selection scratch.
             return 8 * (2 * count * d + 16 * count + d)
-        return 8 * (b * t + (b + t) * d + 24 * (t + neighbors) + 4 * b * neighbors)
+        return 8 * (2 * b * t + (b + 2 * t) * d + 24 * (t + neighbors) + 4 * b * neighbors)
 
     def neighbors(self, images: UInt8Array, k: int | None = None) -> Int64Array:
         if self.features is None or self.norms is None:
