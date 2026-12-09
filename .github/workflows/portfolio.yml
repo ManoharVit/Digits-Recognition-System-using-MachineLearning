@@ -56,6 +56,11 @@ jobs:
         run: |
           uv run --no-sync python -m tools.build_portfolio runs/models /tmp/mnist.npz runs/portfolio runs/portfolio-tests
           uv run --no-sync python -m tools.portfolio_report runs/portfolio --figures-only
+      - name: Execute modern Python wrappers against real data
+        run: |
+          uv run --no-sync python predict.py --model-dir runs/models --predict runs/portfolio-tests/fixture.png > runs/wrapper-prediction.json
+          uv run --no-sync python "digits_recognition (1).py" baseline subset /tmp/mnist.npz runs/wrapper-benchmark
+          python -c 'import json; p=json.load(open("runs/wrapper-prediction.json")); assert p["model_id"]=="digitlab-cnn02-int8-300" and len(p["class_scores"])==10; r=json.load(open("runs/wrapper-benchmark/report.json")); assert r["reload_parity"] and r["algorithm"]=="subset"'
       - name: Verify canonical CNN parity, mouse/touch and file uploads
         run: uv run --no-sync python -m tools.check_portfolio runs/portfolio runs/portfolio-tests
       - name: Build professional report

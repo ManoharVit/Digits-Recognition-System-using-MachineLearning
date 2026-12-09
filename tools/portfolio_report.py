@@ -32,7 +32,7 @@ def figures(out: Path) -> list[tuple[str, float]]:
     fig, ax = plt.subplots(figsize=(8.2, 3.2))
     ax.barh([n for n, _ in rows], [100 * v for _, v in rows], color=TEAL)
     ax.invert_yaxis()
-    ax.set_xlim(0, 110)
+    ax.set_xlim(0, 108)
     ax.set_xlabel("Official MNIST test accuracy (%)")
     for i, (_, value) in enumerate(rows):
         ax.text(value * 100 + 0.7, i, f"{value:.2%}", va="center", color=NAVY, fontsize=10)
@@ -78,7 +78,7 @@ def figures(out: Path) -> list[tuple[str, float]]:
     return rows
 
 
-def report(out: Path, rows: list[tuple[str, float]]) -> None:
+def report(out: Path) -> None:
     docx = importlib.import_module("docx")
     shared = importlib.import_module("docx.shared")
     doc = docx.Document()
@@ -192,9 +192,9 @@ def main() -> None:
     parser.add_argument("--figures-only", action="store_true")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    rows = figures(args.output)
+    figures(args.output)
     if not args.figures_only:
-        report(args.output, rows)
+        report(args.output)
 
 
 if __name__ == "__main__":

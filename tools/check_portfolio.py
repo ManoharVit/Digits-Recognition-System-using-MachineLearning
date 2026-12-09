@@ -74,8 +74,8 @@ def check(site: Path, evidence: Path) -> dict[str, Any]:
             def submit(p: Any) -> str:
                 p.locator("#predict").click()
                 p.wait_for_function(
-                    "document.getElementById('message').textContent.startsWith('Prediction complete')"
-                    " || document.getElementById('message').textContent.startsWith('Uncertain result')"
+                    "() => /^(Prediction complete|Uncertain result)/.test("
+                    "document.getElementById('message').textContent)"
                 )
                 assert p.locator("#scores meter").count() == 10
                 return str(p.locator("#digit").inner_text())
@@ -90,7 +90,7 @@ def check(site: Path, evidence: Path) -> dict[str, Any]:
             page.mouse.up()
             assert submit(page) == "7"
             results["mouse"] = 7
-            page.screenshot(path=str(site / "desktop.png"), full_page=True)
+            page.screenshot(path=str(site / "desktop.png"))
             page.locator("#undo").click()
             assert page.locator("#undo").is_disabled()
             page.locator("#clear").click()
