@@ -177,7 +177,13 @@ def pca_knn(data: MNIST, split: DevelopmentSplit, out: Path) -> dict[str, Any]:
     raw.fit(x, y)
     raw_fit_s = perf_counter() - start
     raw_result = model_report(
-        class_predict(raw), v, vy, normalized_features(data.test_images), data.test_labels, out, "raw"
+        class_predict(raw),
+        v,
+        vy,
+        normalized_features(data.test_images),
+        data.test_labels,
+        out,
+        "raw",
     )
     raw_result["fit_seconds"] = raw_fit_s
     del raw
