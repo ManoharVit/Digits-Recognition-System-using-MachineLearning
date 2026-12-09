@@ -4,6 +4,7 @@ import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from ipaddress import ip_address
 from pathlib import Path
 from typing import Any, cast
 
@@ -61,6 +62,14 @@ class LocalGuard:
         async def reject(code: int, detail: str) -> None:
             await JSONResponse({"detail": detail}, status_code=code)(scope, receive, secured)
 
+        peer = scope.get("client")
+        try:
+            local_peer = peer is not None and ip_address(peer[0]).is_loopback
+        except ValueError:
+            local_peer = False
+        if not local_peer:
+            await reject(403, "Local peer required")
+            return
         headers = Headers(scope=scope)
         hosts = headers.getlist("host")
         if len(hosts) != 1 or hosts[0] not in self.hosts:

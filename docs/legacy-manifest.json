@@ -6,5 +6,8 @@
     "README.md": "dd264bef9b6e297de3fb778f09cd0cf4664d2eb7",
     "digits_recognition (1).py": "f2579d99c79d08cd4711696fb4c9d3d04eb748b5",
     "predict.py": "2bbbaf52a24d4520fd11cd4828ab499efe8bf9ec"
+  },
+  "working_paths": {
+    "README.md": "legacy/README.md"
   }
 }

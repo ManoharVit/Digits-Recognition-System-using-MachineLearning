@@ -84,3 +84,27 @@ def test_verifier_rejects_staged_legacy(tiny_repo: tuple[Path, str, dict[str, st
     path.write_bytes(b"original\n")
     with pytest.raises(subprocess.CalledProcessError):
         verify(repo, commit, files)
+
+
+def test_verifier_rejects_hidden_worktree_change(tiny_repo: tuple[Path, str, dict[str, str]]) -> None:
+    repo, commit, files = tiny_repo
+    subprocess.check_call(
+        ["git", "-C", str(repo), "update-index", "--assume-unchanged", "original.txt"]
+    )
+    (repo / "original.txt").write_bytes(b"changed\n")
+    with pytest.raises((ValueError, subprocess.CalledProcessError)):
+        verify(repo, commit, files)
+
+
+def test_relocated_legacy_preserves_bytes(tiny_repo: tuple[Path, str, dict[str, str]]) -> None:
+    repo, commit, files = tiny_repo
+    (repo / "legacy").mkdir()
+    original = repo / "original.txt"
+    original.rename(repo / "legacy/original.txt")
+    original.write_text("new README\n", encoding="utf-8")
+    subprocess.check_call(["git", "-C", str(repo), "add", "."])
+    subprocess.check_call(["git", "-C", str(repo), "commit", "-qm", "relocate"])
+    verify(repo, commit, files, {"original.txt": "legacy/original.txt"})
+    (repo / "legacy/original.txt").write_bytes(b"changed\n")
+    with pytest.raises(ValueError, match="Preserved legacy bytes"):
+        verify(repo, commit, files, {"original.txt": "legacy/original.txt"})

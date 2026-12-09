@@ -1,12 +1,80 @@
-# Digits-Recognition-System-using-MachineLearning
-In this current age of digitization, handwriting recognition plays a vital role in information processing. A lot of information is available in paper format, and digital processing files are cheaper than processing written paper files. Digit recognition projects can be helpful for professional and commercial applications and will have practical applications in our daily lives, and can be of great help to the visually weaken people. With the help of this project, in the future we can quickly process data, like bank statements, forms, emails and more.
+# DigitLab — Handwritten Digit Recognition
 
-The design of such a system necessitates the creation of a machine that can recognise and classify images of handwritten numbers as 10 digits (0–9). Handwritten digits from the MNIST database have been known in the community for decades as a way to reduce error rates using various classifiers and settings. If the system reads a digit wrongly, it can cause significant damage, which is not desirable. As a result, in these real-world applications, a high-accuracy algorithm is necessary.
+Research and local single-digit inference, release candidate RC1 (not published).
+Original academic implementation preserved in [legacy README](legacy/README.md)
+and the three original notebook/script files.
 
-The approach and dataset determines the system's accuracy and efficiency. For handwritten digit recognition, this paper provides a reasonable overview of machine and deep learning techniques such as SVM (Support Vector Machine), CNN (Convolutional Neural Network), and KNN (K Nearest Neighbor). It also shows which algorithm is the most effective at doing digit recognition. It also provides a comparison among different algorithms based on their accuracy, so that the most accurate method with the minimum errors can be used in distinct handwritten digit recognition application
+## Quick start (Linux x86-64, Python 3.11)
 
-## Block diagram of system architecture of this project
-![image](https://github.com/ManoharVit/Digits-Recognition-System-using-MachineLearning/assets/50493896/b3db8d41-d966-4fb8-97c8-af56617f3d73)
-## RESULTS AND DISCUSSIONS
-After building all three algorithms, SVM, KNN, and CNN, we compared their accuracies and execution times to gain a better understanding. All of the models listed above have had their best accuracy taken into account. After testing all of the models, we discovered that SVM has the most accuracy on training data, whereas CNN has the highest accuracy on testing data. We also compared the execution times to acquire a better understanding of how the algorithms work. In general, an algorithm's execution time is proportional to the number of operations it has completed. So, to acquire the best result, we trained our deep learning model for 16 epochs and SVM models according to norms. SVM required the least amount of time to operate, whereas CNN required the most time.
+Install Git, uv 0.10.0 and authenticated GitHub CLI. From a clone:
 
+```bash
+git switch chore/phase-7-release-candidate
+uv sync --locked --no-dev --extra inference --extra web
+mkdir -p artifacts
+gh api repos/ManoharVit/Digits-Recognition-System-using-MachineLearning/actions/artifacts/16318086649/zip > artifacts/phase5.zip
+uv run --no-sync python -m tools.provision_models artifacts/phase5.zip artifacts/models
+uv run --no-sync python -m digitlab.web --model-dir artifacts/models
+```
+
+Open http://127.0.0.1:8765. Draw with a mouse, pen or touch, or upload a
+PNG/JPEG image (single digit). Predict explicitly; inspect raw class scores,
+the 28x28 canonical preview, model identity and timings. Scores are not
+calibrated probabilities. The application can run offline after setup.
+The pinned archive is time-limited; preserve an authorized local copy.
+Provisioning fails closed on a hash mismatch. Never use arbitrary model files.
+
+CLI: add `--predict digit.png` to the launch command. Use `--model fp32`
+for the explicitly verified fallback. Missing selected model leaves the
+service unready. No account, password, token, database or cloud inference.
+
+## Verified historical research results
+
+| Model | MNIST test accuracy |
+|---|---:|
+| Linear SVC | 93.89% |
+| Library KNN | 96.80% |
+| PCA-128 KNN | 97.00% |
+| HOG + LinearSVC | 98.73% |
+| Augmented CNN (single seed) | 99.32% |
+| Selected LiteRT INT8-300 | 99.30% |
+
+INT8-300: 41,024 bytes, 71.16% smaller than FP32 LiteRT export; 0.02
+percentage-point accuracy loss; Phase 5 warm P95 0.0648 ms on the recorded
+reference CPU. Phase 6 local HTTP P95 3.006 ms. Separate experimental
+hardware and protocols; not external-handwriting or remote-service claims.
+
+## Reproduce research
+
+Install only required extras: `uv sync --locked --extra classical` or
+`uv sync --locked --extra training`. Official MNIST archive URL and
+SHA-256 are in `digitlab.data.loader`. Obtain the archive from its original
+source, not this repository. The original 60k development images are
+split 48k/6k/6k (training/validation/reserved calibration); official 10k
+test is separate. Review the protocols before executing the runners:
+
+- [Phase 1 foundation](docs/phase-1.md), [Phase 2 correctness](docs/phase-2.md)
+- [Phase 3 baseline protocol](docs/phase-3.md) and [measured results](reports/baseline/results.md)
+- [Phase 4 optimization protocol](docs/phase-4.md) and [measured results](reports/optimization/results.md)
+- [Phase 5 CNN protocol](docs/phase-5.md) and [measured results](reports/lightweight/results.md)
+- [Phase 6 application protocol](docs/phase-6.md) and [measured results](reports/application/results.md)
+- [Phase 7 validation plan](docs/phase-7.md) and [release checklist](docs/release-checklist.md)
+
+```bash
+uv sync --locked --all-extras
+uv run --no-sync ruff check src tools tests
+uv run --no-sync ruff format --check src tools tests
+uv run --no-sync mypy
+uv run --no-sync python -m pytest
+uv build --wheel
+```
+
+## Security and limitations
+
+[Security policy](SECURITY.md) · [Model card](docs/model-card.md) ·
+[Third-party notices](docs/third-party-notices.md) · [Changelog](CHANGELOG.md).
+Loopback-only; do not expose through a public interface or reverse proxy.
+The model is limited to single digits; no reliable OOD or multiple-digit
+rejection, physical mobile or independent handwriting accuracy claims.
+Publication, repository licensing and model redistribution require owner
+approval. No license is granted by this README.

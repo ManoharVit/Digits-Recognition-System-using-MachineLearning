@@ -1,8 +1,9 @@
 """Shared prediction service and pinned Phase 5 artifact identities."""
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+from threading import Lock
 from time import perf_counter
 from typing import Any, Literal, Protocol
 from uuid import uuid4
@@ -71,6 +72,7 @@ class Prediction(BaseModel):
 class Engine:
     spec: ModelSpec
     model: Scorer
+    _lock: Any = field(default_factory=Lock, init=False, repr=False)
 
     def info(self) -> dict[str, Any]:
         return {
@@ -93,7 +95,8 @@ class Engine:
             raise UnusableDigit(str(exc)) from exc
         prep = (perf_counter() - start) * 1000
         start = perf_counter()
-        scores = self.model.scores(prepared.image)
+        with self._lock:
+            scores = self.model.scores(prepared.image)
         inference = (perf_counter() - start) * 1000
         if scores.shape != (1, 10):
             raise RuntimeError("Unexpected score shape")
