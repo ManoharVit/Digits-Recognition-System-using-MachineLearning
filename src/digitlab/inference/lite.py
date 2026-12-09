@@ -3,7 +3,7 @@
 import hashlib
 import importlib
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 from numpy.typing import NDArray
@@ -38,7 +38,7 @@ def encode(values: Float32Array, contract: dict[str, Any]) -> Array:
         return values.astype(np.float32, copy=False)
     limits = np.iinfo(dtype)
     scaled = np.rint(values.astype(np.float64) / contract["scale"]) + contract["zero_point"]
-    return np.clip(scaled, limits.min, limits.max).astype(dtype)
+    return cast(Array, np.clip(scaled, limits.min, limits.max).astype(dtype))
 
 
 def decode(values: Array, contract: dict[str, Any]) -> Float32Array:
@@ -95,4 +95,4 @@ class LiteModel:
         return self.scores_normalized(cnn_inputs(images))
 
     def predict(self, images: UInt8Array) -> Int64Array:
-        return self.scores(images).argmax(axis=1).astype(np.int64)
+        return cast(Int64Array, self.scores(images).argmax(axis=1).astype(np.int64))

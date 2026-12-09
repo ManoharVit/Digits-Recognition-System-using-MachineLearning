@@ -32,7 +32,9 @@ def train_one(
     keras.backend.clear_session()
     model = build_cnn(42)
     if name != "cnn00":
-        model.compile(optimizer="adam", loss="sparse_categorical_crossentropy", metrics=["accuracy"])
+        model.compile(
+            optimizer="adam", loss="sparse_categorical_crossentropy", metrics=["accuracy"]
+        )
     else:
         y = keras.utils.to_categorical(y, 10)
         vy = keras.utils.to_categorical(vy, 10)
@@ -42,9 +44,7 @@ def train_one(
     train = tf.data.Dataset.from_tensor_slices((x, y))
     train = train.shuffle(len(x), seed=42, reshuffle_each_iteration=True).batch(32)
     if name == "cnn02":
-        rotate = keras.layers.RandomRotation(
-            10 / 360, fill_mode="constant", fill_value=0, seed=42
-        )
+        rotate = keras.layers.RandomRotation(10 / 360, fill_mode="constant", fill_value=0, seed=42)
         translate = keras.layers.RandomTranslation(
             2 / 28, 2 / 28, fill_mode="constant", fill_value=0, seed=43
         )
@@ -90,9 +90,7 @@ def train_one(
     }
 
 
-def export(
-    model: Any, x: Any, fit_indices: Any, out: Path, tf: Any
-) -> list[dict[str, Any]]:
+def export(model: Any, x: Any, fit_indices: Any, out: Path, tf: Any) -> list[dict[str, Any]]:
     saved = out / "saved_model"
     model.export(
         saved, format="tf_saved_model", input_signature=[tf.TensorSpec((1, 28, 28, 1), tf.float32)]
