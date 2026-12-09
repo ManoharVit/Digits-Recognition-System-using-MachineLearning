@@ -1,10 +1,10 @@
-name: Locked foundation and classical optimization
+name: Locked foundation and lightweight inference
 on:
   push:
-    branches: ["feat/phase-4-classical-optimization"]
-    paths-ignore: ["reports/optimization/**"]
+    branches: ["feat/phase-5-lightweight-inference"]
+    paths-ignore: ["reports/lightweight/**"]
   pull_request:
-    branches: [main, "feat/phase-3-baselines"]
+    branches: [main, "feat/phase-4-classical-optimization"]
 
 permissions:
   contents: read
@@ -81,35 +81,57 @@ jobs:
         if: matrix.profile != 'base'
         run: uv run --no-sync python tools/check_profile.py "$PROFILE"
 
-  benchmark:
+  train-export:
     if: github.event_name == 'push'
     needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        experiment: [subset, full_knn, pca, svm]
-    env:
-      EXPERIMENT: ${{ matrix.experiment }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - run: python -m pip install uv==0.10.0
-      - run: uv sync --locked --no-dev --extra classical --extra inference
-      - name: Download official archive
-        run: curl --fail --location --retry 2 --max-time 120 --output /tmp/mnist.npz https://storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz
-      - name: Run paired classical optimization experiment
-        run: uv run --no-sync python -m tools.run_optimization "$EXPERIMENT" /tmp/mnist.npz "runs/optimization-$EXPERIMENT"
+      - run: uv sync --locked --no-dev --extra training
+      - run: curl --fail --location --retry 2 --max-time 120 --output /tmp/mnist.npz https://storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz
+      - name: Train and export frozen CNN candidates
+        run: uv run --no-sync python -m tools.train_export_cnn /tmp/mnist.npz runs/cnn-export
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: optimization-${{ matrix.experiment }}
-          path: runs/optimization-${{ matrix.experiment }}/
-          if-no-files-found: warn
+          name: cnn-export
+          path: runs/cnn-export/
+          if-no-files-found: error
+          retention-days: 90
+
+  lite-runtime:
+    if: github.event_name == 'push'
+    needs: train-export
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install uv==0.10.0
+      - run: uv sync --locked --no-dev --extra inference
+      - run: uv run --no-sync python tools/check_profile.py inference
+      - uses: actions/download-artifact@v4
+        with:
+          name: cnn-export
+          path: runs/cnn-export
+      - run: curl --fail --location --retry 2 --max-time 120 --output /tmp/mnist.npz https://storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz
+      - name: Evaluate exported models independently
+        run: uv run --no-sync python -m tools.evaluate_lite /tmp/mnist.npz runs/cnn-export runs/lite-runtime
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lite-runtime
+          path: runs/lite-runtime/
+          if-no-files-found: error
           retention-days: 90
