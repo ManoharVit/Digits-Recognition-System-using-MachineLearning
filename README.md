@@ -2,8 +2,9 @@
 
 Research and local single-digit inference, version 0.1.0.
 [Release downloads](https://github.com/ManoharVit/Digits-Recognition-System-using-MachineLearning/releases/tag/v0.1.0).
-Original academic implementation preserved in [legacy README](legacy/README.md)
-and the three original notebook/script files.
+Original academic implementation preserved byte-for-byte in [legacy/](legacy/).
+The modern root scripts and [reproducible notebook](Digits_Recognition%20%282%29.ipynb)
+use the optimized package.
 
 ## Quick start (Linux x86-64, Python 3.11)
 
@@ -47,7 +48,20 @@ percentage-point accuracy loss; Phase 5 warm P95 0.0648 ms on the recorded
 reference CPU. Final RC1 local HTTP P95 2.200 ms. Separate experimental
 hardware and protocols; not external-handwriting or remote-service claims.
 
+## Project website and reports
+
+The static portfolio and browser-only FP32 demo are built by GitHub Actions.
+Expected Pages URL (pending successful deployment):
+https://manoharvit.github.io/Digits-Recognition-System-using-MachineLearning/.
+The local INT8 application remains the reference deployment. Browser resampling
+is separately versioned; the browser demo does not send image pixels to a server.
+
 ## Reproduce research
+
+Notebook setup: `uv sync --locked --extra classical --extra inference --extra web`,
+then `uv pip install nbconvert==7.16.6 ipykernel==6.29.5` and
+`uv run --no-sync jupyter nbconvert --to notebook --execute 'Digits_Recognition (2).ipynb' --output executed.ipynb`.
+The notebook reads actual committed benchmark reports and runs a small parity check.
 
 Install only required extras: `uv sync --locked --extra classical` or
 `uv sync --locked --extra training`. Official MNIST archive URL and

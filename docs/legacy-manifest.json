@@ -8,6 +8,9 @@
     "predict.py": "2bbbaf52a24d4520fd11cd4828ab499efe8bf9ec"
   },
   "working_paths": {
-    "README.md": "legacy/README.md"
+    "README.md": "legacy/README.md",
+    "Digits_Recognition (2).ipynb": "legacy/Digits_Recognition (2).ipynb",
+    "digits_recognition (1).py": "legacy/digits_recognition (1).py",
+    "predict.py": "legacy/predict.py"
   }
 }
