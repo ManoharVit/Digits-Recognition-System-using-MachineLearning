@@ -1,10 +1,10 @@
-name: Locked foundation and lightweight inference
+name: Locked foundation and interactive application
 on:
   push:
-    branches: ["feat/phase-5-lightweight-inference"]
-    paths-ignore: ["reports/lightweight/**"]
+    branches: ["feat/phase-6-interactive-app"]
+    paths-ignore: ["reports/application/**"]
   pull_request:
-    branches: [main, "feat/phase-4-classical-optimization"]
+    branches: [main, "feat/phase-5-lightweight-inference"]
 
 permissions:
   contents: read
@@ -54,7 +54,7 @@ jobs:
         run: uv run --no-sync python -m pytest tests/test_foundation.py
       - name: Install dependencies for full regression suite
         if: matrix.profile == 'base'
-        run: uv sync --locked --extra inference --extra classical --extra training
+        run: uv sync --locked --extra inference --extra classical --extra training --extra web
       - name: Quality and full regression checks
         if: matrix.profile == 'base'
         run: |
@@ -81,36 +81,14 @@ jobs:
         if: matrix.profile != 'base'
         run: uv run --no-sync python tools/check_profile.py "$PROFILE"
 
-  train-export:
+  app-browser:
     if: github.event_name == 'push'
     needs: verify
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - run: python -m pip install uv==0.10.0
-      - run: uv sync --locked --no-dev --extra training
-      - run: curl --fail --location --retry 2 --max-time 120 --output /tmp/mnist.npz https://storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz
-      - name: Train and export frozen CNN candidates
-        run: uv run --no-sync python -m tools.train_export_cnn /tmp/mnist.npz runs/cnn-export
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: cnn-export
-          path: runs/cnn-export/
-          if-no-files-found: error
-          retention-days: 90
-
-  lite-runtime:
-    if: github.event_name == 'push'
-    needs: train-export
-    runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -119,19 +97,25 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install uv==0.10.0
-      - run: uv sync --locked --no-dev --extra inference
-      - run: uv run --no-sync python tools/check_profile.py inference
-      - uses: actions/download-artifact@v4
+      - run: uv sync --locked --no-dev --extra inference --extra web
+      - name: Retrieve exact verified Phase 5 export
+        uses: actions/download-artifact@v4
         with:
           name: cnn-export
-          path: runs/cnn-export
+          run-id: 48368904007
+          github-token: ${{ github.token }}
+          path: runs/verified-models
+      - name: Install pinned browser test tool
+        run: |
+          uv pip install playwright==1.65.3
+          uv run --no-sync python -m playwright install --with-deps chromium
       - run: curl --fail --location --retry 2 --max-time 120 --output /tmp/mnist.npz https://storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz
-      - name: Evaluate exported models independently
-        run: uv run --no-sync python -m tools.evaluate_lite /tmp/mnist.npz runs/cnn-export runs/lite-runtime
+      - name: Actual model API, browser and timing verification
+        run: uv run --no-sync python -m tools.check_web runs/verified-models /tmp/mnist.npz runs/app-verification
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: lite-runtime
-          path: runs/lite-runtime/
-          if-no-files-found: error
+          name: phase6-application-verification
+          path: runs/app-verification/
+          if-no-files-found: warn
           retention-days: 90
