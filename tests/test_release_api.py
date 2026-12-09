@@ -72,9 +72,9 @@ def test_api_routes_and_guard(tmp_path, monkeypatch) -> None:
 
     def form(data, mime=b"image/png", field=b"image"):
         return (
-            b"--testing\r\nContent-Disposition: form-data; name=\""
+            b'--testing\r\nContent-Disposition: form-data; name="'
             + field
-            + b"\"; filename=\"digit.png\"\r\nContent-Type: "
+            + b'"; filename="digit.png"\r\nContent-Type: '
             + mime
             + b"\r\n\r\n"
             + data
