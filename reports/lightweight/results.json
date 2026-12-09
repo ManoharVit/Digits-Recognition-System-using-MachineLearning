@@ -56,5 +56,23 @@
       "digest": "sha256:8d7bc7a0bad9484132a7e86eb8dbff588050170f6415cf5423dbb6632977b45d"
     }
   ],
-  "results": []
+  "results": [],
+  "acceptance": {
+    "engineering_checks": "passed",
+    "cnn_training_and_validation_selection": "pending",
+    "selected_cnn_accuracy_at_least_98_8_percent": "pending",
+    "fp32_conversion_and_runtime_parity": "pending",
+    "fp16_evaluation": "pending",
+    "int8_accuracy_loss_at_most_0_3_pp": "pending",
+    "int8_size_reduction_at_least_50_percent": "pending",
+    "warm_cpu_p95_under_50_ms": "pending",
+    "independent_runtime_tensorflow_keras_absent": "pending_for_exported_models",
+    "verified_default_inference_candidate": "pending"
+  },
+  "follow_up": {
+    "train_export_status": "in_progress",
+    "train_export_job": 148535999230,
+    "log_access": "404 BlobNotFound while active",
+    "disposition": "no completed training/export evidence; no default candidate selected"
+  }
 }
