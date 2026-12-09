@@ -70,23 +70,6 @@ jobs:
           cp runs/notebook.ipynb runs/portfolio/notebook.ipynb
           test -s runs/portfolio/report.pdf
           test -s runs/portfolio/report.docx
-      - name: Record exact reviewed deliverable bytes for repository snapshot
-        if: github.ref == 'refs/heads/feat/post-release-portfolio'
-        run: |
-          python - <<'PY'
-          import base64, hashlib
-          from pathlib import Path
-          root = Path("runs/portfolio")
-          names = ("report.docx", "report.pdf", "desktop.png", "mobile.png", "architecture.svg", "accuracy.svg", "notebook.ipynb")
-          for name in names:
-              raw = (root / name).read_bytes()
-              encoded = base64.b64encode(raw).decode("ascii")
-              chunks = [encoded[i:i+6000] for i in range(0, len(encoded), 6000)]
-              blob = hashlib.sha1(f"blob {len(raw)}\0".encode()+raw, usedforsecurity=False).hexdigest()
-              print(f"PORTFOLIO_ASSET_META {name} {len(chunks)} {len(raw)} {hashlib.sha256(raw).hexdigest()} {blob}")
-              for i, chunk in enumerate(chunks):
-                  print(f"PORTFOLIO_ASSET_CHUNK {name} {i} {chunk}")
-          PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

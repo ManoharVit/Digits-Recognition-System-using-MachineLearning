@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "tested_source": "c582a353429d3e6424fafc6e47631d234a0023e3",
+  "preview_workflow": 48384475743,
+  "regression_workflow": 48384475600,
+  "all_branch_checks_passed": true,
+  "preview_artifact": {
+    "id": 16326920563,
+    "sha256": "f56bd97d909fa5e23c147a32228878dea4459601952f1b02f505dcac0f07d1d8",
+    "size": 1114377
+  },
+  "independent_zip_sha256_and_crc_verified": true,
+  "report_docx_pdf_pages": 3,
+  "all_report_pages_visually_reviewed": true,
+  "notebook_executed_code_cells": 4,
+  "notebook_embedded_chart": true,
+  "legacy_original_blobs_preserved": true,
+  "root_wrappers": {
+    "prediction_passed": true,
+    "subset_benchmark": {
+      "fit_count": 2000,
+      "validation_count": 200,
+      "prediction_agreement": 1,
+      "reload_parity": true
+    }
+  },
+  "browser": {
+    "canonical_parity": {
+      "count": 100,
+      "agreement": 1,
+      "max_absolute_score_error": 3.330257591915853e-7,
+      "correct": 100,
+      "elapsed_ms": 391.3000000000029
+    },
+    "mouse": 7,
+    "undo_clear_blank": true,
+    "upload_png": 7,
+    "upload_jpg": 7,
+    "invalid_upload_rejected": true,
+    "touch": 7,
+    "responsive": true,
+    "chromium": "159.0.8154.6",
+    "external_requests": [],
+    "page_errors": [],
+    "upload_to_server": false
+  },
+  "verified_assets": {
+    "report.docx": {
+      "n": 50,
+      "size": 224894,
+      "sha256": "c5c2821418b0b131291a6e361713bce60689c09055ae26eebae208e94e6fc5b0",
+      "blob": "95038c2c8e6df33afac44d3022e1427667176881"
+    },
+    "report.pdf": {
+      "n": 46,
+      "size": 205348,
+      "sha256": "fc0bc7a4a8f126ddf6fd04e682fb516a71638a421491ecce94478990eaf3ba51",
+      "blob": "857e0c0adf4a1fdf83f4c6413c15eeca64b7f773"
+    },
+    "desktop.png": {
+      "n": 23,
+      "size": 99853,
+      "sha256": "bf46e19483cbbdb83baeb4bc2f69cc008352e12dd21ac9a955f9dc8b4d2681de",
+      "blob": "82c928371675c0eafae39afcd10a8db78e94591b"
+    },
+    "mobile.png": {
+      "n": 38,
+      "size": 170050,
+      "sha256": "bdbc4d16ecfdc47fe75cab0d21fff6cd2e563d65c6a536dfe4e9e8a2bc1f645d",
+      "blob": "8b4f9de74b23a59c3616561428a54eca3e4fbaa5"
+    },
+    "architecture.svg": {
+      "n": 8,
+      "size": 35953,
+      "sha256": "f308ec544c4a44df240f0c86119169b357147d09e39247d15f36da79b42e61d9",
+      "blob": "bbb81c3ee8a0b389c6916a7e4df8ff57b5f146b1"
+    },
+    "accuracy.svg": {
+      "n": 8,
+      "size": 35230,
+      "sha256": "cc39ad64bda381eae7f72018c20cb355ada211a20c65f3990afe1b97e8be2d8f",
+      "blob": "6bd7d7b45b2dbd3ce04cc13d4d38131349a6d5fd"
+    },
+    "notebook.ipynb": {
+      "n": 10,
+      "size": 41455,
+      "sha256": "61309b3749afaa737cab5874ec69ab5e98a952f7843b34f2869b9707a47edfd4",
+      "blob": "e33ea60d52fa1a1057c17f727c724f723d4a0a25"
+    }
+  },
+  "regression": {
+    "tests": 76,
+    "coverage_percent": 87.68472906403942,
+    "dependency_audit": "passed"
+  },
+  "deployment": {
+    "status": "pending main integration and Pages configuration",
+    "expected_url": "https://manoharvit.github.io/Digits-Recognition-System-using-MachineLearning/"
+  },
+  "limitations": [
+    "Browser uses exact FP32 weights, not INT8",
+    "Browser Canvas resampling differs from Pillow Lanczos",
+    "100 canonical reserved examples and four digit-7 functional cases do not establish independent handwriting accuracy",
+    "No physical-device or cross-browser certification",
+    "Authoring and browser tools separately pinned; production lock unchanged",
+    "Pages deployment must be verified separately"
+  ]
+}
