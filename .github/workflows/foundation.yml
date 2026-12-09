@@ -1,9 +1,10 @@
-name: Locked foundation and preprocessing
+name: Locked foundation and baseline reproduction
 on:
   push:
-    branches: ["feat/phase-2-preprocessing"]
+    branches: ["feat/phase-3-baselines"]
+    paths-ignore: ["reports/baseline/**"]
   pull_request:
-    branches: [main, "chore/phase-1-foundation"]
+    branches: [main, "feat/phase-2-preprocessing"]
 
 permissions:
   contents: read
@@ -11,6 +12,12 @@ permissions:
 env:
   KERAS_BACKEND: tensorflow
   PYTHONUNBUFFERED: "1"
+  CUDA_VISIBLE_DEVICES: "-1"
+  OMP_NUM_THREADS: "2"
+  OPENBLAS_NUM_THREADS: "2"
+  MKL_NUM_THREADS: "2"
+  TF_NUM_INTRAOP_THREADS: "2"
+  TF_NUM_INTEROP_THREADS: "1"
 
 jobs:
   verify:
@@ -45,9 +52,9 @@ jobs:
       - name: Verify minimal package
         if: matrix.profile == 'base'
         run: uv run --no-sync python -m pytest tests/test_foundation.py
-      - name: Install preprocessing dependencies for full suite
+      - name: Install dependencies for full regression suite
         if: matrix.profile == 'base'
-        run: uv sync --locked --extra inference
+        run: uv sync --locked --extra inference --extra classical --extra training
       - name: Quality and full regression checks
         if: matrix.profile == 'base'
         run: |
@@ -55,7 +62,7 @@ jobs:
           uv run --no-sync ruff check src tools tests || failed=1
           uv run --no-sync ruff format --diff src tools tests || failed=1
           uv run --no-sync mypy || failed=1
-          uv run --no-sync python -m pytest || failed=1
+          uv run --no-sync python -m pytest -ra || failed=1
           uv build --wheel || failed=1
           exit "$failed"
       - name: Verify official MNIST archive and splits
@@ -73,3 +80,44 @@ jobs:
       - name: Profile import and runtime checks
         if: matrix.profile != 'base'
         run: uv run --no-sync python tools/check_profile.py "$PROFILE"
+
+  benchmark:
+    if: github.event_name == 'push'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {algorithm: subset, seed: 42, profile: classical}
+          - {algorithm: knn, seed: 42, profile: classical}
+          - {algorithm: svc, seed: 42, profile: classical}
+          - {algorithm: cnn, seed: 42, profile: training}
+          - {algorithm: cnn, seed: 123, profile: training}
+          - {algorithm: cnn, seed: 2026, profile: training}
+    env:
+      ALGORITHM: ${{ matrix.algorithm }}
+      SEED: ${{ matrix.seed }}
+      PROFILE: ${{ matrix.profile }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install uv==0.10.0
+      - run: uv sync --locked --no-dev --extra "$PROFILE"
+      - name: Download official archive
+        run: curl --fail --location --retry 2 --max-time 120 --output /tmp/mnist.npz https://storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz
+      - name: Run frozen baseline experiment
+        run: uv run --no-sync python tools/run_baseline.py "$ALGORITHM" /tmp/mnist.npz "runs/$ALGORITHM-$SEED" --seed "$SEED"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: baseline-${{ matrix.algorithm }}-${{ matrix.seed }}
+          path: runs/${{ matrix.algorithm }}-${{ matrix.seed }}/
+          if-no-files-found: warn
+          retention-days: 90
