@@ -212,6 +212,28 @@ def api_checks(port: int, engine: Engine, image: bytes, jpeg: bytes) -> dict[str
         ),
         405,
     )
+    # Hold a partial body until the total receive deadline expires.
+    with socket.create_connection(("127.0.0.1", port), timeout=15) as held:
+        held.sendall(
+            (
+                f"POST {PREDICT} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n"
+                f"Content-Type: {MULTIPART}\r\nX-DigitLab-Request: 1\r\n"
+                "Content-Length: 1000\r\n\r\nx"
+            ).encode()
+        )
+        response = b""
+        while b"\r\n" not in response:
+            chunk = held.recv(4096)
+            if not chunk:
+                break
+            response += chunk
+        assert response.startswith(b"HTTP/1.1 408"), response[:80]
+        outcomes["upload_timeout"] = 408
+    expect(
+        "missing_boundary",
+        request(port, PREDICT, "POST", b"invalid", {**HEADER, "Content-Type": "multipart/form-data"}),
+        400,
+    )
     # Hold a partial body to verify bounded admission and recovery after disconnect.
     with socket.create_connection(("127.0.0.1", port), timeout=5) as held:
         held.sendall(
