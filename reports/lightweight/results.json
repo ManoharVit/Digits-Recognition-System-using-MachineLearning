@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "source_commit": "090c5b6ae924f2c7e12cafe2ae142759b3dfa0b3",
+  "workflow_run": 48368904007,
+  "complete": false,
+  "jobs": [
+    {
+      "id": 148535342672,
+      "name": "verify (classical)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 148535343261,
+      "name": "verify (web)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 148535343283,
+      "name": "verify (runtime)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 148535343371,
+      "name": "verify (training)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 148535343634,
+      "name": "verify (inference)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 148535343650,
+      "name": "verify (base)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 148535999230,
+      "name": "train-export",
+      "status": "in_progress",
+      "conclusion": null
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16317405263,
+      "name": "verified-mnist-splits",
+      "size_in_bytes": 172752,
+      "expired": false,
+      "digest": "sha256:8d7bc7a0bad9484132a7e86eb8dbff588050170f6415cf5423dbb6632977b45d"
+    }
+  ],
+  "results": []
+}
