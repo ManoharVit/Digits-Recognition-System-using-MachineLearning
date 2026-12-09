@@ -3,6 +3,7 @@
 import argparse
 import importlib
 import json
+import re
 import socket
 import subprocess
 import sys
@@ -49,7 +50,7 @@ def check(site: Path, evidence: Path) -> dict[str, Any]:
 
             page.on("request", track)
             page.goto(url)
-            page.wait_for_function("!document.getElementById('predict').disabled")
+            playwright.expect(page.locator("#predict")).to_be_enabled(timeout=15000)
             parity = page.evaluate(
                 """async (reference) => {
                   const {checkedWeights,scores,argmax} = await import('./cnn.js');
@@ -73,9 +74,8 @@ def check(site: Path, evidence: Path) -> dict[str, Any]:
 
             def submit(p: Any) -> str:
                 p.locator("#predict").click()
-                p.wait_for_function(
-                    "() => /^(Prediction complete|Uncertain result)/.test("
-                    "document.getElementById('message').textContent)"
+                playwright.expect(p.locator("#message")).to_have_text(
+                    re.compile(r"^(Prediction complete|Uncertain result)")
                 )
                 assert p.locator("#scores meter").count() == 10
                 return str(p.locator("#digit").inner_text())
@@ -95,9 +95,7 @@ def check(site: Path, evidence: Path) -> dict[str, Any]:
             assert page.locator("#undo").is_disabled()
             page.locator("#clear").click()
             page.locator("#predict").click()
-            page.wait_for_function(
-                "document.getElementById('message').textContent.includes('clear single digit')"
-            )
+            playwright.expect(page.locator("#message")).to_contain_text("clear single digit")
             results["undo_clear_blank"] = True
             page.locator("#upload-mode").click()
             for ext in ("png", "jpg"):
@@ -108,9 +106,7 @@ def check(site: Path, evidence: Path) -> dict[str, Any]:
                 {"name": "bad.png", "mimeType": "image/png", "buffer": b"not a png"}
             )
             page.locator("#predict").click()
-            page.wait_for_function(
-                "document.getElementById('message').textContent.includes('Invalid or oversized')"
-            )
+            playwright.expect(page.locator("#message")).to_contain_text("Invalid or oversized")
             results["invalid_upload_rejected"] = True
             mobile_context = browser.new_context(
                 viewport={"width": 390, "height": 844},
@@ -122,7 +118,7 @@ def check(site: Path, evidence: Path) -> dict[str, Any]:
             mobile.on("request", track)
             mobile.on("pageerror", lambda e: errors.append(str(e)))
             mobile.goto(url)
-            mobile.wait_for_function("!document.getElementById('predict').disabled")
+            playwright.expect(mobile.locator("#predict")).to_be_enabled(timeout=15000)
             box = mobile.locator("#drawing").bounding_box()
             assert box is not None
             cdp = mobile_context.new_cdp_session(mobile)
