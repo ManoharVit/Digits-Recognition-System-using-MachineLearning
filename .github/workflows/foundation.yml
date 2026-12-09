@@ -1,10 +1,10 @@
-name: Final release candidate verification
+name: DigitLab CI and initial release
 on:
   push:
-    branches: ["chore/phase-7-release-candidate"]
-    paths-ignore: ["reports/release/**", "docs/release-checklist.md"]
+    branches: [main, "chore/phase-7-release-candidate"]
   pull_request:
-    branches: [main, "feat/phase-6-interactive-app"]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -87,7 +87,7 @@ jobs:
         run: uv run --no-sync python tools/check_profile.py "$PROFILE"
 
   app-browser:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -103,14 +103,21 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install uv==0.10.0
       - run: uv sync --locked --no-dev --extra inference --extra web
-      - name: Retrieve exact Phase 5 archive and provision offline models
+      - name: Retrieve verified model assets or provision pinned Phase 5 archive
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           mkdir -p runs
-          gh api "repos/$GH_REPO/actions/artifacts/16318086649/zip" > runs/phase5.zip
-          uv run --no-sync python -m tools.provision_models runs/phase5.zip runs/verified-models
+          if gh release view v0.1.0 --repo "$GH_REPO" >/dev/null 2>&1; then
+            mkdir -p runs/verified-models
+            gh release download v0.1.0 --repo "$GH_REPO" --pattern '*.tflite' --pattern 'model-manifest.json' --pattern 'MODEL-SHA256SUMS' -D runs/verified-models
+            (cd runs/verified-models && sha256sum --check MODEL-SHA256SUMS)
+          else
+            gh api "repos/$GH_REPO/actions/artifacts/16318086649/zip" > runs/phase5.zip
+            uv run --no-sync python -m tools.provision_models runs/phase5.zip runs/verified-models
+          fi
+          uv run --no-sync python -c 'from pathlib import Path; from digitlab.web.service import load_engine; p=Path("runs/verified-models"); load_engine(p); load_engine(p, "fp32")'
       - name: Build and install wheel without dependency resolution
         run: |
           uv build --wheel
@@ -125,6 +132,19 @@ jobs:
         run: uv run --no-sync python -m tools.check_web runs/verified-models /tmp/mnist.npz runs/app-verification
       - name: Audit reserved calibration data and synthetic variations
         run: uv run --no-sync python -m tools.check_release_model runs/verified-models /tmp/mnist.npz runs/app-verification
+      - name: Prepare exact release payload
+        run: |
+          mkdir -p runs/release-payload
+          cp dist/digitlab-0.1.0-*.whl runs/release-payload/
+          cp runs/verified-models/int8_300.tflite runs/verified-models/fp32.tflite runs/verified-models/model-manifest.json runs/release-payload/
+          cp LICENSE docs/MODEL-LICENSE.md docs/model-card.md docs/third-party-notices.md docs/release-notes.md runs/release-payload/
+          (cd runs/release-payload && sha256sum int8_300.tflite fp32.tflite > MODEL-SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-payload
+          path: runs/release-payload/
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
@@ -134,7 +154,6 @@ jobs:
           retention-days: 90
 
   dependency-audit:
-    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -170,8 +189,11 @@ jobs:
           findings = [{"name": d["name"], "version": d.get("version"), "vulns": [{"id": v["id"], "fix_versions": v.get("fix_versions", []), "aliases": v.get("aliases", [])} for v in d.get("vulns", [])], "skip_reason": d.get("skip_reason")} for d in deps if d.get("vulns") or d.get("skip_reason")]
           result = {"packages": len(deps), "findings": findings, "exit_code": int((p / "audit-exit-code.txt").read_text())}
           print("DEPENDENCY_AUDIT_RESULT " + json.dumps(result))
-          if result["exit_code"] not in (0, 1) or (result["exit_code"] == 1 and not findings):
-              raise SystemExit("Audit execution incomplete")
+          if result["exit_code"] != 0 or findings:
+              raise SystemExit("Dependency audit failed or reported findings")
+          credential_report = json.loads((p / "credential-pattern-audit.json").read_text())
+          if credential_report["findings"]:
+              raise SystemExit("Credential-pattern matches require review")
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
@@ -181,3 +203,37 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+
+  publish-initial-release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '81476b587b4d410fdca8cdb28c6dce271e4b0d9d'
+    needs: [verify, app-browser, dependency-audit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: release-payload
+          path: payload
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: rc-dependency-audit
+          path: audit
+      - name: Verify payload and publish once
+        run: |
+          set -euo pipefail
+          if gh release view v0.1.0 --repo "$GH_REPO" >/dev/null 2>&1; then
+            echo "Release already exists; refusing overwrite."
+            exit 1
+          fi
+          cd payload
+          printf '%s  %s\n' b2d1ebb28f0949bd274bde9c8bf703f70574ac3674b4fbc8431bda7c75e1ac29 int8_300.tflite c1d7788ff1c41567b95ee5f4b94869bdb08e6f02993317189dacceb73716cffa fp32.tflite | sha256sum --check
+          cp ../audit/sbom.json digitlab-sbom.json
+          sha256sum *.whl *.tflite model-manifest.json digitlab-sbom.json LICENSE MODEL-LICENSE.md model-card.md third-party-notices.md MODEL-SHA256SUMS > SHA256SUMS
+          gh release create v0.1.0 --repo "$GH_REPO" --target "$GITHUB_SHA" --title "DigitLab v0.1.0" --notes-file release-notes.md --draft *.whl *.tflite model-manifest.json digitlab-sbom.json LICENSE MODEL-LICENSE.md model-card.md third-party-notices.md MODEL-SHA256SUMS SHA256SUMS
+          gh release edit v0.1.0 --repo "$GH_REPO" --draft=false --latest
+          gh release view v0.1.0 --repo "$GH_REPO" --json url,tagName,isDraft,assets

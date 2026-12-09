@@ -22,4 +22,5 @@ or unsupported handwriting domains. Raw score threshold 0.70 is a
 provisional abstention rule, not calibrated uncertainty. No independent
 writer-separated dataset was evaluated. Synthetic stress cases do not
 establish real-world accuracy. No mobile-device benchmark or fairness
-claim. Artifact rights and distribution approval are pending.
+claim. Owner-approved distribution of the exact exports; see [model license](MODEL-LICENSE.md).
+No independent legal determination of third-party rights.

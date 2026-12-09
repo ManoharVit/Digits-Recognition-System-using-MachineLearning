@@ -1,6 +1,7 @@
 # DigitLab — Handwritten Digit Recognition
 
-Research and local single-digit inference, release candidate RC1 (not published).
+Research and local single-digit inference, version 0.1.0.
+[Release downloads](https://github.com/ManoharVit/Digits-Recognition-System-using-MachineLearning/releases/tag/v0.1.0).
 Original academic implementation preserved in [legacy README](legacy/README.md)
 and the three original notebook/script files.
 
@@ -9,11 +10,11 @@ and the three original notebook/script files.
 Install Git, uv 0.10.0 and authenticated GitHub CLI. From a clone:
 
 ```bash
-git switch chore/phase-7-release-candidate
+git switch --detach v0.1.0
 uv sync --locked --no-dev --extra inference --extra web
-mkdir -p artifacts
-gh api repos/ManoharVit/Digits-Recognition-System-using-MachineLearning/actions/artifacts/16318086649/zip > artifacts/phase5.zip
-uv run --no-sync python -m tools.provision_models artifacts/phase5.zip artifacts/models
+mkdir -p artifacts/models
+gh release download v0.1.0 --pattern "*.tflite" --pattern "MODEL-SHA256SUMS" -D artifacts/models
+(cd artifacts/models && sha256sum --check MODEL-SHA256SUMS)
 uv run --no-sync python -m digitlab.web --model-dir artifacts/models
 ```
 
@@ -21,8 +22,10 @@ Open http://127.0.0.1:8765. Draw with a mouse, pen or touch, or upload a
 PNG/JPEG image (single digit). Predict explicitly; inspect raw class scores,
 the 28x28 canonical preview, model identity and timings. Scores are not
 calibrated probabilities. The application can run offline after setup.
-The pinned archive is time-limited; preserve an authorized local copy.
-Provisioning fails closed on a hash mismatch. Never use arbitrary model files.
+Release assets preserve the exact verified model binaries. The service checks
+pinned model size, SHA-256 and tensor metadata before loading. Never use
+arbitrary model files. For historical reproducibility, the original Phase 5
+archive can still be provisioned with tools.provision_models while available.
 
 CLI: add `--predict digit.png` to the launch command. Use `--model fp32`
 for the explicitly verified fallback. Missing selected model leaves the
@@ -41,7 +44,7 @@ service unready. No account, password, token, database or cloud inference.
 
 INT8-300: 41,024 bytes, 71.16% smaller than FP32 LiteRT export; 0.02
 percentage-point accuracy loss; Phase 5 warm P95 0.0648 ms on the recorded
-reference CPU. Phase 6 local HTTP P95 3.006 ms. Separate experimental
+reference CPU. Final RC1 local HTTP P95 2.200 ms. Separate experimental
 hardware and protocols; not external-handwriting or remote-service claims.
 
 ## Reproduce research
@@ -76,5 +79,6 @@ uv build --wheel
 Loopback-only; do not expose through a public interface or reverse proxy.
 The model is limited to single digits; no reliable OOD or multiple-digit
 rejection, physical mobile or independent handwriting accuracy claims.
-Publication, repository licensing and model redistribution require owner
-approval. No license is granted by this README.
+[MIT software license](LICENSE). [Model weights and attribution](docs/MODEL-LICENSE.md)
+are separately identified as CC BY-SA 3.0 to the extent of owner-held rights.
+MNIST and other third-party materials retain applicable upstream terms.

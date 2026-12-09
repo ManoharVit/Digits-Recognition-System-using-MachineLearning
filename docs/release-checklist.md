@@ -18,15 +18,17 @@ See [final report](../reports/release/results.md) and
 - [x] Unchanged abstention rule evaluated on reserved calibration data.
 - [x] Actual evidence and limitations committed.
 
-## Owner gates — remain open
+## Owner decisions — approved
 
-- [ ] Choose project license and confirm code/model redistribution rights.
-- [ ] Review the point-in-time audit and residual testing limitations.
-- [ ] Approve intended distribution mechanism and publication version.
-- [ ] Approve branch integration, tagging and publication separately.
+- [x] MIT source license; separate CC BY-SA 3.0 model notice; owner confirms distribution authorization.
+- [x] Review final audit and disclosed residual testing limitations.
+- [x] Approve version 0.1.0 and GitHub release distribution.
+- [x] Approve integration into main and initial tag/release publication.
 
-RC1 is a preparation milestone; package metadata remains 0.1.0.dev0.
-Do not publish or merge on the basis of technical gates alone. Independent
-writer-separated handwriting, physical devices, cross-browser, formal
-accessibility, native dependency and exhaustive security validation remain
-unverified. No public release or Repository 02 work is authorized.
+Publication is gated on fresh CI for the versioned source and successful
+main integration. The initial release job runs only for the transition
+from the original main commit, after all technical jobs pass. Verify
+actual publication on the GitHub Releases page; approval is not evidence
+of completed publication. Independent legal review, physical-device,
+cross-browser, formal accessibility and exhaustive security validation
+remain outside verified scope. No Repository 02 work.
