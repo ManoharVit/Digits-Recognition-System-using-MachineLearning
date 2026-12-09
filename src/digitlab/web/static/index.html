@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DigitLab | Handwritten digit recognition</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">DIGITLAB / LOCAL INFERENCE</p>
+      <h1>Write a digit. See the prediction.</h1>
+      <p class="intro">Draw or upload a single digit from 0 to 9. Processing stays on this computer.</p>
+      <p id="model-status" role="status">Checking model readiness…</p>
+    </header>
+    <div class="layout">
+      <section class="panel" aria-labelledby="input-heading">
+        <h2 id="input-heading">Your input</h2>
+        <div class="tabs" aria-label="Input mode">
+          <button id="draw-mode" type="button" aria-pressed="true">Draw</button>
+          <button id="upload-mode" type="button" aria-pressed="false">Upload</button>
+        </div>
+        <div id="drawing-panel">
+          <canvas id="drawing" width="280" height="280" aria-label="Draw a single digit">
+            Drawing requires a canvas-capable browser. Use the upload option instead.
+          </canvas>
+          <div class="actions">
+            <button id="undo" type="button" disabled>Undo</button>
+            <button id="clear" type="button">Clear</button>
+          </div>
+          <p class="hint">Use a mouse, pen or finger. Draw one digit in the center.</p>
+        </div>
+        <div id="upload-panel" hidden>
+          <label for="image-file">Choose a PNG or JPEG image (up to 5 MiB)</label>
+          <input id="image-file" type="file" accept="image/png,image/jpeg">
+          <p id="file-name" class="hint"></p>
+          <img id="upload-preview" alt="Selected image preview" hidden>
+        </div>
+        <button class="primary" id="predict" type="button" disabled>Predict digit</button>
+        <p id="message" role="status" aria-live="polite">Draw or upload an image to begin.</p>
+      </section>
+      <section class="panel" aria-labelledby="results-heading">
+        <h2 id="results-heading">Prediction</h2>
+        <div class="result-top">
+          <div>
+            <p class="hint">Predicted digit</p>
+            <p id="digit" class="digit" aria-live="polite">—</p>
+            <p id="score">No prediction yet</p>
+          </div>
+          <div>
+            <p class="hint">Model input · 28 × 28</p>
+            <canvas id="canonical" width="28" height="28" aria-label="Canonical image preview"></canvas>
+          </div>
+        </div>
+        <h3>Class scores</h3>
+        <p class="hint">Raw model scores, not calibrated probabilities.</p>
+        <div id="scores" aria-label="Scores for digits zero to nine"></div>
+        <p id="timing" class="hint">Preprocessing and inference timings appear here.</p>
+        <p id="result-model" class="hint"></p>
+      </section>
+    </div>
+    <footer>Single-digit recognition only. The model may misclassify unfamiliar handwriting or non-digit images. No uploaded image is saved by the application.</footer>
+  </main>
+</body>
+</html>
