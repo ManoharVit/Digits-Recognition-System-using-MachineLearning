@@ -1,27 +1,32 @@
-# Release candidate checklist
+# Release candidate checklist — RC1
 
-RC1 is an isolated preparation milestone; package metadata remains
-0.1.0.dev0 until an approved publication version is chosen.
+Technical preparation complete; tested source `b7551a493bd6ade1ffb1e8e3b7ca77ed0d26d754`.
+See [final report](../reports/release/results.md) and
+[machine-readable evidence](../reports/release/results.json).
 
 ## Engineering gates
 
-- [ ] All dependency profiles, tests, lint, typing and wheel pass.
-- [ ] Verify actual pinned model provisioning, wheel-installed app and
-      Chromium mouse/touch, upload and local HTTP benchmarks.
-- [ ] Verify additional peer, timeout and malformed input controls.
-- [ ] Measure coverage and document gaps.
-- [ ] Audit locked dependencies, produce SBOM and disposition findings.
-- [ ] Audit original files/history, model hashes and split membership.
-- [ ] Evaluate existing abstention rule on reserved calibration data.
-- [ ] Commit actual evidence and remaining limitations.
+- [x] Six profiles, 76 tests, strict lint/typing and wheel passed.
+- [x] Verified exact model provisioning and installed-wheel application.
+- [x] Real Chromium drawing/upload, CLI/API parity and fallback passed.
+- [x] Additional peer, timeout and malformed input checks passed.
+- [x] 87.68% statement coverage (85% enforced).
+- [x] Targeted Pillow 13.0.0 security update; final 72-package audit clean.
+- [x] CycloneDX SBOM and dependency inventory produced.
+- [x] Five-pattern reachable history scan, preserved original file bytes,
+      model hashes and split membership audited.
+- [x] Unchanged abstention rule evaluated on reserved calibration data.
+- [x] Actual evidence and limitations committed.
 
-## Owner gates (not authorized in Phase 7)
+## Owner gates — remain open
 
 - [ ] Choose project license and confirm code/model redistribution rights.
-- [ ] Review unresolved vulnerability and coverage findings.
-- [ ] Approve intended distribution mechanism and version.
-- [ ] Approve branch integration, tag and release publication separately.
+- [ ] Review the point-in-time audit and residual testing limitations.
+- [ ] Approve intended distribution mechanism and publication version.
+- [ ] Approve branch integration, tagging and publication separately.
 
-Independent external handwriting, physical devices, cross-browser and
-formal accessibility conformance remain unverified unless evidence is
-provided. No claim of production or public-deployment readiness.
+RC1 is a preparation milestone; package metadata remains 0.1.0.dev0.
+Do not publish or merge on the basis of technical gates alone. Independent
+writer-separated handwriting, physical devices, cross-browser, formal
+accessibility, native dependency and exhaustive security validation remain
+unverified. No public release or Repository 02 work is authorized.
