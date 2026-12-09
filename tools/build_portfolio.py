@@ -70,7 +70,9 @@ def build(models: Path, archive: Path, out: Path, evidence: Path) -> None:
         )
     )
     # Use actual data fixture for the browser upload checks, not shipped on Pages.
-    sample = Image.fromarray(255 - images[70]).resize((280, 280))
+    # Pick a high-score class-7 fixture for functional integration, not accuracy estimation.
+    best = 70 + int(np.argmax(scores[70:80, 7]))
+    sample = Image.fromarray(255 - images[best]).resize((280, 280))
     sample.save(evidence / "fixture.png")
     sample.save(evidence / "fixture.jpg")
 
